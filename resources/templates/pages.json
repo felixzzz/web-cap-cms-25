@@ -7177,5 +7177,42 @@
                 ]
             }
         ]
+    },
+    {
+        "name": "component_page",
+        "label": "Component-Based Page",
+        "multilanguage": "true",
+        "components": [
+            {
+                "keyName": "page_blocks",
+                "label": "Page Blocks (JSON)",
+                "section": "1",
+                "fields": [
+                    {
+                        "name": "blocks",
+                        "label": "Blocks JSON",
+                        "type": "textarea",
+                        "placeholder": "Ordered array of component blocks"
+                    }
+                ]
+            },
+            {
+                "keyName": "seo_meta",
+                "label": "Seo Meta",
+                "section": "2",
+                "fields": [
+                    {
+                        "name": "meta_title",
+                        "label": "Meta Title",
+                        "type": "text"
+                    },
+                    {
+                        "name": "meta_desc",
+                        "label": "Meta Description",
+                        "type": "textarea"
+                    }
+                ]
+            }
+        ]
     }
 ]
