@@ -38,14 +38,14 @@ class SubmissionController extends Controller
         if ($form->field()->count() > 0) {
             $request->validate($this->validate_field_request($form));
             $values = $this->masking_request_values($form, $request);
-//            $findEmailUser = $values->where('type', 'input')->where('input', 'email')->first();
+            //            $findEmailUser = $values->where('type', 'input')->where('input', 'email')->first();
             $create = $form->submission()->create([
                 'fields' => $values->toJson(),
             ]);
             if ($create) {
                 $this->auto_reply_email($form, $create, $values);
                 return response()->json([
-                    'message' => 'You have submitted the form of '.$form->name
+                    'message' => 'You have submitted the form of ' . $form->name
                 ], 200);
             }
 
@@ -159,13 +159,14 @@ class SubmissionController extends Controller
             }
         }
     }
-    public function contactUs(Request $request){
+    public function contactUs(Request $request)
+    {
         try {
             $validatedData = $request->validate([
                 'type' => ['required', 'string'],
                 'firstname' => ['required', 'string'],
                 'lastname' => ['required', 'string'],
-                'email' => ['required', 'string'],
+                'email' => ['required', 'email'],
                 'topic_id' => ['required', 'integer'],
                 'country' => ['required', 'string'],
                 'message' => ['required', 'string'],
@@ -174,16 +175,29 @@ class SubmissionController extends Controller
             $contact = ContactUs::create($validatedData);
 
             $admin = Category::where('id', $validatedData['topic_id'])->first();
-            if(isset($admin->description)){
+            $recipients = [];
+            if ($admin && !empty($admin->description)) {
+                $rawEmails = preg_split('/[,;]+/', strip_tags($admin->description));
+                foreach ($rawEmails as $rawEmail) {
+                    $email = trim($rawEmail);
+                    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $recipients[] = $email;
+                    }
+                }
+            }
+
+            if (!empty($recipients)) {
                 try {
-                    if($validatedData['type']== 'Whistleblowing'){
-                        Mail::to($admin->description)->send(new WhistleblowingEmail($contact, $admin));
-                    }else{
-                        Mail::to($admin->description)->send(new ContactusEmail($contact, $admin));
+                    if ($validatedData['type'] == 'Whistleblowing') {
+                        Mail::to($recipients)->send(new WhistleblowingEmail($contact, $admin));
+                    } else {
+                        Mail::to($recipients)->send(new ContactusEmail($contact, $admin));
                     }
                 } catch (\Exception $mailEx) {
                     Log::error('Failed to send contact us email: ' . $mailEx->getMessage());
                 }
+            } else {
+                Log::warning('No valid recipient email configured for topic_id: ' . $validatedData['topic_id']);
             }
             return response()->json(['message' => 'Success', 'data' => $contact], 200);
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -230,9 +244,9 @@ class SubmissionController extends Controller
 
         if ($request->has('search')) {
             $searchTerm = $request->input('search');
-            $query->where(function($q) use ($searchTerm) {
+            $query->where(function ($q) use ($searchTerm) {
                 $q->where('document_name_id', 'like', "%{$searchTerm}%")
-                  ->orWhere('document_name_en', 'like', "%{$searchTerm}%");
+                    ->orWhere('document_name_en', 'like', "%{$searchTerm}%");
             });
         }
 
@@ -251,7 +265,7 @@ class SubmissionController extends Controller
             $sort = $request->input('sort');
             $order = $request->input('order');
             $query->orderBy($sort, $order);
-        }else{
+        } else {
             $query->orderBy('sort', 'ASC');
         }
 
@@ -269,7 +283,7 @@ class SubmissionController extends Controller
         $documents = $request->documents;
 
         foreach ($documents as $doc) {
-            $path = Document::where('id',$doc['document_id'])->first();
+            $path = Document::where('id', $doc['document_id'])->first();
             $attributes = [
                 'document_id' => $doc['document_id'],
                 'session_id' => $sessionId,
@@ -375,19 +389,20 @@ class SubmissionController extends Controller
             return response()->json(['message' => 'Could not create ZIP file.'], 500);
         }
     }
-    public function documentsCategories(Request $request){
+    public function documentsCategories(Request $request)
+    {
 
         $query = DocumentCategory::select('*');
         if ($request->has('document_page')) {
             $query->where('page', $request->input('document_page'));
         }
-        if ($request->document_page =='sustainability_reports' || $request->document_page =='investor_reports') {
-        }else{
+        if ($request->document_page == 'sustainability_reports' || $request->document_page == 'investor_reports') {
+        } else {
             $query->where('section', $request->input('section'));
         }
-        if ($request->document_page =='investor' || $request->document_page =='investor_publicatios' || $request->document_page =='sustainability_reports') {
-            $data = $query->orderBy('sort','ASC')->get();
-        }else{
+        if ($request->document_page == 'investor' || $request->document_page == 'investor_publicatios' || $request->document_page == 'sustainability_reports') {
+            $data = $query->orderBy('sort', 'ASC')->get();
+        } else {
             $data = $query->get();
         }
 
@@ -397,15 +412,15 @@ class SubmissionController extends Controller
     public function getPublishedYears()
     {
         $years = \DB::table('documents')
-                    ->selectRaw('YEAR(published_at) as year')
-                    ->where('page','investor_reports')
-                    ->groupBy('year')
-                    ->orderBy('year', 'desc')
-                    ->pluck('year');
+            ->selectRaw('YEAR(published_at) as year')
+            ->where('page', 'investor_reports')
+            ->groupBy('year')
+            ->orderBy('year', 'desc')
+            ->pluck('year');
 
-    $filteredYears = $years->filter(function ($year) {
-        return $year !== null;
-    });
+        $filteredYears = $years->filter(function ($year) {
+            return $year !== null;
+        });
 
         return response()->json(['data' => ['years' => $filteredYears]], 200);
     }

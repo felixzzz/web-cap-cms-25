@@ -26,10 +26,10 @@ class ContactusEmail extends Mailable
                 'firstName' => $this->data['firstname'],
                 'lastName' => $this->data['lastname'] ?? '',
                 'email' => $this->data['email'],
-                'topic' => $this->topic->name,
+                'topic' => $this->topic->name ?? '',
                 'country' => $this->data['country'] ?? '',
                 'contactus' => $this->data['message'] ?? '',
             ])
-            ->subject('Contact Us Form Submission '.$this->topic['name']);
+            ->subject('Contact Us Form Submission '.($this->topic->name ?? ''));
     }
 }

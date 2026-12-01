@@ -26,10 +26,10 @@ class WhistleblowingEmail extends Mailable
                 'firstName' => $this->data['firstname'],
                 'lastName' => $this->data['lastname'] ?? '',
                 'email' => $this->data['email'],
-                'topic' => $this->topic->name,
+                'topic' => $this->topic->name ?? '',
                 'country' => $this->data['country'] ?? '',
                 'whistleblowing' => (string) ($this->data['message'] ?? ''),
             ])
-            ->subject('Whistleblowing Form Submission '.$this->topic->name);
+            ->subject('Whistleblowing Form Submission '.($this->topic->name ?? ''));
     }
 }

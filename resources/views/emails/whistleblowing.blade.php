@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <title>Whistleblowing Form Submission</title>
@@ -10,6 +11,7 @@
             margin: 0;
             padding: 20px;
         }
+
         .container {
             max-width: 600px;
             margin: 0 auto;
@@ -18,20 +20,25 @@
             border-radius: 8px;
             background-color: #f9f9f9;
         }
+
         h1 {
             font-size: 24px;
             color: #444;
         }
+
         .section {
             margin-bottom: 20px;
         }
+
         .section h2 {
             font-size: 18px;
             color: #555;
         }
+
         .section p {
             margin: 5px 0;
         }
+
         .footer {
             margin-top: 20px;
             padding-top: 10px;
@@ -42,6 +49,7 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h1>Whistleblowing Form Submission</h1>
@@ -54,7 +62,7 @@
         </div>
         <div class="section">
             <h2>Topic</h2>
-            <p>{{ $topic->name }}</p>
+            <p>{{ $topic }}</p>
         </div>
         <div class="section">
             <h2>Message</h2>
@@ -62,7 +70,8 @@
         </div>
         <div class="section">
             <p>Dear Admin,</p>
-            <p>A new whistleblowing report has been submitted through the form. Please review the details above and take appropriate action.</p>
+            <p>A new whistleblowing report has been submitted through the form. Please review the details above and take
+                appropriate action.</p>
             <p>Thank you for your attention to this matter.</p>
         </div>
         <div class="footer">
@@ -70,4 +79,5 @@
         </div>
     </div>
 </body>
+
 </html>
