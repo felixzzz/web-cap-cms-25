@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use App\Domains\PostCategory\Models\Category;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use App\Mail\WhistleblowingEmail;
 use App\Mail\ContactusEmail;
 use ZipArchive;
@@ -174,10 +175,14 @@ class SubmissionController extends Controller
 
             $admin = Category::where('id', $validatedData['topic_id'])->first();
             if(isset($admin->description)){
-                if($validatedData['type']== 'Whistleblowing'){
-                    Mail::to($admin->description)->send(new WhistleblowingEmail($contact, $admin));
-                }else{
-                    Mail::to($admin->description)->send(new ContactusEmail($contact, $admin));
+                try {
+                    if($validatedData['type']== 'Whistleblowing'){
+                        Mail::to($admin->description)->send(new WhistleblowingEmail($contact, $admin));
+                    }else{
+                        Mail::to($admin->description)->send(new ContactusEmail($contact, $admin));
+                    }
+                } catch (\Exception $mailEx) {
+                    Log::error('Failed to send contact us email: ' . $mailEx->getMessage());
                 }
             }
             return response()->json(['message' => 'Success', 'data' => $contact], 200);
