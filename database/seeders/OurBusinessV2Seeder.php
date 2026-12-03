@@ -92,11 +92,12 @@ class OurBusinessV2Seeder extends Seeder
                     'title_en' => $pageData['title_en'],
                     'slug_en' => $pageData['slug'],
                     'site_url' => $pageData['site_url'],
-                    'template' => 'component_page',
                     'status' => 'publish',
                     'published_at' => now(),
                 ]
             );
+            $post->template = 'component_page';
+            $post->save();
 
             PostMeta::updateOrCreate(
                 [

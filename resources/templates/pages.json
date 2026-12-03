@@ -7181,19 +7181,7 @@
     {
         "name": "component_page",
         "label": "Component-Based Page",
-        "multilanguage": "true",
-        "lang_option": [
-            {
-                "name": "Indonesian",
-                "value": "id",
-                "master": "true"
-            },
-            {
-                "name": "English",
-                "value": "en",
-                "master": "false"
-            }
-        ],
+        "multilanguage": "false",
         "description": "Component-based page template using ordered JSON blocks.",
         "components": [
             {
