@@ -30,7 +30,7 @@
         label="{{ __($field['label']) }}"
         component="{{ $component }}"
         :initial-value="{{ json_encode($decodedBlocks, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}"
-        upload-url="{{ route('admin.page.image') }}"
+        upload-url="{{ url(config('app.admin_prefix', 'antiadmin') . '/page/image') }}"
         storage-url="{{ rtrim($storageUrl, '/') }}"
         frontend-url="{{ $frontendUrl }}"
     ></block-manager-component>
