@@ -37,7 +37,13 @@
                         >
                             {{ getItemHeading(item, idx) }}
                         </button>
-                        <span v-else class="text-muted fs-8">Item {{ idx + 1 }}</span>
+                        <span
+                            v-if="itemKind === 'tab' && Array.isArray(item.blocks)"
+                            class="badge badge-light-primary ms-1"
+                        >
+                            {{ item.blocks.length }} block(s)
+                        </span>
+                        <span v-else-if="!isObjectList" class="text-muted fs-8">Item {{ idx + 1 }}</span>
                     </div>
                     <div class="d-flex align-items-center gap-1 ms-2">
                         <button

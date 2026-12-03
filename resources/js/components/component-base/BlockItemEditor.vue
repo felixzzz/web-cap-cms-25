@@ -359,7 +359,53 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label fw-semibold">Interactive Flow Slug <span class="text-muted fw-normal">(optional)</span></label>
-                    <input type="text" class="form-control form-control-sm" :value="data.interactive_slug" @input="set('interactive_slug', $event.target.value)" />
+                    <input type="text" class="form-control form-control-sm" :value="data.interactive_slug" placeholder="chemical-production-flow" @input="set('interactive_slug', $event.target.value)" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch mb-1">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            :id="'showDiagram_' + block.id"
+                            :checked="data.show_diagram !== false"
+                            @change="set('show_diagram', $event.target.checked)"
+                        />
+                        <label class="form-check-label fw-semibold" :for="'showDiagram_' + block.id">
+                            Show Interactive Diagram
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- 7b. production_flow_diagram -->
+        <template v-else-if="block.type === 'production_flow_diagram'">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Title (EN) <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" class="form-control form-control-sm" :value="data.title_en" @input="set('title_en', $event.target.value)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Title (ID) <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" class="form-control form-control-sm" :value="data.title_id" @input="set('title_id', $event.target.value)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Interactive Flow Slug</label>
+                    <input type="text" class="form-control form-control-sm" :value="data.interactive_slug" placeholder="chemical-production-flow" @input="set('interactive_slug', $event.target.value)" />
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch mb-1">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            :id="'showLegend_' + block.id"
+                            :checked="data.show_legend !== false"
+                            @change="set('show_legend', $event.target.checked)"
+                        />
+                        <label class="form-check-label fw-semibold" :for="'showLegend_' + block.id">
+                            Show Diagram Legend
+                        </label>
+                    </div>
                 </div>
             </div>
         </template>
@@ -424,8 +470,29 @@
                     <textarea class="form-control form-control-sm" rows="2" :value="data.title_id" @input="set('title_id', $event.target.value)"></textarea>
                 </div>
                 <div class="col-md-12">
-                    <label class="form-label fw-semibold">YouTube Embed URL</label>
-                    <input type="text" class="form-control form-control-sm" :value="data.youtube_url" placeholder="https://www.youtube.com/embed/..." @input="set('youtube_url', $event.target.value)" />
+                    <label class="form-label fw-semibold">YouTube URL or Video ID</label>
+                    <input
+                        type="text"
+                        class="form-control form-control-sm"
+                        :value="data.youtube_url"
+                        placeholder="https://www.youtube.com/embed/SEvwaaO7gy4 or SEvwaaO7gy4"
+                        @input="set('youtube_url', $event.target.value)"
+                    />
+                    <div class="form-text fs-8">
+                        Supports YouTube embed URL, watch URL, youtu.be link, or 11-character video ID.
+                    </div>
+                    <div v-if="youtubeVideoId" class="mt-3 d-flex align-items-center gap-3 border rounded p-2 bg-light">
+                        <img
+                            :src="'https://img.youtube.com/vi/' + youtubeVideoId + '/hqdefault.jpg'"
+                            alt="YouTube Preview"
+                            class="rounded"
+                            style="height: 64px; width: 114px; object-fit: cover;"
+                        />
+                        <div class="fs-8">
+                            <div class="fw-semibold text-dark">Detected Video ID: <code>{{ youtubeVideoId }}</code></div>
+                            <div class="text-muted">Embed: <code>https://www.youtube.com/embed/{{ youtubeVideoId }}</code></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </template>
@@ -599,6 +666,13 @@ export default {
         },
         imagePositions() {
             return IMAGE_POSITION_OPTIONS;
+        },
+        youtubeVideoId() {
+            const raw = (this.data && this.data.youtube_url ? String(this.data.youtube_url) : '').trim();
+            if (!raw) return '';
+            if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+            const match = raw.match(/(?:\/embed\/|youtu\.be\/|\/shorts\/|[?&]v=)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : '';
         },
     },
     methods: {

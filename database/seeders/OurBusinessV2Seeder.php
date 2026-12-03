@@ -421,6 +421,7 @@ class OurBusinessV2Seeder extends Seeder
                                         'title_id' => 'Jelajahi Alur Produksi Kami',
                                         'description_en' => 'We pride ourselves on a meticulously designed production chemical flow that ensures precision, reliability, and optimal performance at every stage. Dive into the heart of our process to discover how we turn raw materials into high-quality products seamlessly.',
                                         'description_id' => 'Kami bangga dengan alur produksi kimia yang dirancang secara cermat untuk memastikan presisi, keandalan, dan kinerja optimal di setiap tahap.',
+                                        'show_diagram' => true,
                                         'interactive_slug' => 'chemical-production-flow',
                                     ],
                                 ],
@@ -448,7 +449,7 @@ class OurBusinessV2Seeder extends Seeder
                                     'data' => [
                                         'title_en' => "We are present in your everyday lives.\nWe are your Growth Partner.",
                                         'title_id' => "Kami hadir dalam keseharian Anda.\nKami adalah Mitra Pertumbuhan Anda.",
-                                        'youtube_url' => 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                                        'youtube_url' => 'https://www.youtube.com/embed/SEvwaaO7gy4',
                                     ],
                                 ],
                                 [

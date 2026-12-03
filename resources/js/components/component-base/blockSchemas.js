@@ -39,7 +39,13 @@ export const BLOCK_CATALOG = [
         type: 'production_flow',
         label: 'Production Flow',
         badge: 'Flow',
-        description: 'Production flow overview section with optional interactive flow slug.',
+        description: 'Production flow heading, description, and optional interactive diagram toggle.',
+    },
+    {
+        type: 'production_flow_diagram',
+        label: 'Production Flow Diagram',
+        badge: 'Diagram',
+        description: 'Standalone interactive chemical production flow diagram block.',
     },
     {
         type: 'facilities_grid',
@@ -142,7 +148,15 @@ export function createDefaultData(type) {
                 title_id: '',
                 description_en: '',
                 description_id: '',
-                interactive_slug: '',
+                show_diagram: true,
+                interactive_slug: 'chemical-production-flow',
+            };
+        case 'production_flow_diagram':
+            return {
+                title_en: '',
+                title_id: '',
+                interactive_slug: 'chemical-production-flow',
+                show_legend: true,
             };
         case 'facilities_grid':
             return {
@@ -154,7 +168,7 @@ export function createDefaultData(type) {
             return {
                 title_en: '',
                 title_id: '',
-                youtube_url: '',
+                youtube_url: 'https://www.youtube.com/embed/SEvwaaO7gy4',
             };
         case 'zigzag_feature_list':
             return {
@@ -263,7 +277,13 @@ export function getBlockSummary(block) {
     if (d.section_title_en) return stripTags(d.section_title_en);
     if (d.section_title_id) return stripTags(d.section_title_id);
     if (block.type === 'tab_switcher' && Array.isArray(d.tabs)) {
-        const names = d.tabs.map((t) => t.label_en || t.id).filter(Boolean);
+        const names = d.tabs
+            .map((t) => {
+                const label = t.label_en || t.id;
+                const count = Array.isArray(t.blocks) ? t.blocks.length : 0;
+                return label ? `${label} (${count})` : '';
+            })
+            .filter(Boolean);
         return names.length ? `Tabs: ${names.join(', ')}` : 'No tabs yet';
     }
     if (Array.isArray(d.items)) {
@@ -311,6 +331,10 @@ function normalizeSingleBlock(block) {
                   blocks: Array.isArray(tab.blocks) ? tab.blocks.map((b) => normalizeSingleBlock(b)) : [],
               }))
             : [];
+    } else if (type === 'production_flow') {
+        mergedData.show_diagram = mergedData.show_diagram !== false;
+    } else if (type === 'production_flow_diagram') {
+        mergedData.show_legend = mergedData.show_legend !== false;
     } else if (Array.isArray(defaults.items)) {
         mergedData.items = Array.isArray(mergedData.items)
             ? mergedData.items.map((item) => ({ ...item }))
