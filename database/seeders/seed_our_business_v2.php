@@ -134,6 +134,32 @@ $insertMetaStmt = $pdo->prepare(
 );
 $updateMetaStmt = $pdo->prepare('UPDATE post_metas SET type = ?, value = ?, updated_at = ? WHERE id = ?');
 
+$findExtraMeta = $pdo->prepare('SELECT id FROM metas WHERE `key` = ? AND model_id = ? LIMIT 1');
+$insertExtraMeta = $pdo->prepare('INSERT INTO metas (id, `key`, value, model_type, model_id) VALUES (?, ?, ?, ?, ?)');
+$updateExtraMeta = $pdo->prepare('UPDATE metas SET value = ? WHERE id = ?');
+
+$uuidV4 = static function (): string {
+    $data = random_bytes(16);
+    $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
+    $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+};
+
+$upsertExtraMeta = static function (int $postId, string $key, string $value) use (
+    $findExtraMeta,
+    $insertExtraMeta,
+    $updateExtraMeta,
+    $uuidV4
+): void {
+    $findExtraMeta->execute([$key, (string) $postId]);
+    $existingId = $findExtraMeta->fetchColumn();
+    if ($existingId) {
+        $updateExtraMeta->execute([$value, $existingId]);
+    } else {
+        $insertExtraMeta->execute([$uuidV4(), $key, $value, 'App\\Domains\\Post\\Models\\Post', (string) $postId]);
+    }
+};
+
 $upsertMeta = static function (int $postId, string $section, string $key, string $type, string $value) use (
     $upsertMetaFind,
     $insertMetaStmt,
@@ -187,6 +213,7 @@ foreach ($pages as $page) {
 
     $blocksJson = json_encode($page['blocks'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $upsertMeta($postId, 'page_blocks', 'blocks', 'textarea', $blocksJson);
+    $upsertExtraMeta($postId, 'template', 'component_page');
 
     foreach ($page['seo'] as $seoKey => $seoVal) {
         $upsertMeta($postId, 'seo_meta', $seoKey, 'text', $seoVal);

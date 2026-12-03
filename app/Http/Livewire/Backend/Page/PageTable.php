@@ -191,6 +191,7 @@ class PageTable extends DataTableComponent
     public function configure(): void
     {
         $this->setPrimaryKey('id');
+        $this->setAdditionalSelects(['posts.template']);
         TableStyleHelper::setTableStyle($this);
     }
 }

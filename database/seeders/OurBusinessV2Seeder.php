@@ -98,6 +98,7 @@ class OurBusinessV2Seeder extends Seeder
             );
             $post->template = 'component_page';
             $post->save();
+            $post->updateMeta('template', 'component_page');
 
             PostMeta::updateOrCreate(
                 [
