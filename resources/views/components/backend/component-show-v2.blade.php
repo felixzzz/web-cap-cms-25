@@ -4,7 +4,7 @@
     <div class="col-md-10">
         @foreach($component['fields'] as $field)
             @php
-
+                $value = '';
                 $fieldName = $component['keyName'] .'['. $field['name'] .']';
                 $aliasComponent = $component['keyName'] .'_'. $field['name'];
                 $options = $field['options'] ?? [];

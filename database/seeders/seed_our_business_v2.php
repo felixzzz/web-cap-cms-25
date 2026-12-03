@@ -115,14 +115,18 @@ $pages = [
 ];
 
 $now = date('Y-m-d H:i:s');
+$defaultUserId = (int) ($pdo->query('SELECT id FROM users ORDER BY id ASC LIMIT 1')->fetchColumn() ?: 1);
+
+// Clean up duplicate rows previously created with auto-generated slugs and null template
+$pdo->exec("DELETE FROM posts WHERE type = 'page' AND slug LIKE 'our-business-v2-overview%'");
 
 $findStmt = $pdo->prepare('SELECT id FROM posts WHERE slug = ? AND type = ? LIMIT 1');
 $insertPostStmt = $pdo->prepare(
-    'INSERT INTO posts (type, title, title_en, slug, slug_en, site_url, template, status, published_at, created_at, updated_at, deleted_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)'
+    'INSERT INTO posts (type, title, title_en, slug, slug_en, site_url, template, status, user_id, published_at, created_at, updated_at, deleted_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)'
 );
 $updatePostStmt = $pdo->prepare(
-    'UPDATE posts SET title = ?, title_en = ?, slug_en = ?, site_url = ?, template = ?, status = ?, published_at = ?, updated_at = ?, deleted_at = NULL WHERE id = ?'
+    'UPDATE posts SET title = ?, title_en = ?, slug_en = ?, site_url = ?, template = ?, status = ?, user_id = COALESCE(user_id, ?), published_at = ?, updated_at = ?, deleted_at = NULL WHERE id = ?'
 );
 $upsertMetaFind = $pdo->prepare('SELECT id FROM post_metas WHERE post_id = ? AND section = ? AND `key` = ? LIMIT 1');
 $insertMetaStmt = $pdo->prepare(
@@ -158,6 +162,7 @@ foreach ($pages as $page) {
             $page['site_url'],
             'component_page',
             'publish',
+            $defaultUserId,
             $now,
             $now,
             $postId,
@@ -172,6 +177,7 @@ foreach ($pages as $page) {
             $page['site_url'],
             'component_page',
             'publish',
+            $defaultUserId,
             $now,
             $now,
             $now,
