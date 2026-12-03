@@ -2,6 +2,7 @@
     {
         "name": "blank",
         "label": "Blank - Empty State",
+        "multiple": true,
         "description": "This is a blank state tempalte. Good for static page",
         "components": []
     },
@@ -7181,6 +7182,7 @@
     {
         "name": "component_page",
         "label": "Component-Based Page",
+        "multiple": true,
         "multilanguage": "false",
         "description": "Component-based page template using ordered JSON blocks.",
         "components": [
@@ -7192,7 +7194,7 @@
                     {
                         "name": "blocks",
                         "label": "Blocks JSON",
-                        "type": "textarea",
+                        "type": "json_editor",
                         "placeholder": "Ordered array of component blocks"
                     }
                 ]
@@ -7203,14 +7205,24 @@
                 "section": "2",
                 "fields": [
                     {
-                        "name": "meta_title",
-                        "label": "Meta Title",
+                        "name": "meta_title_id",
+                        "label": "Meta Title (ID)",
                         "type": "text"
                     },
                     {
-                        "name": "meta_desc",
-                        "label": "Meta Description",
-                        "type": "textarea"
+                        "name": "meta_title_en",
+                        "label": "Meta Title (EN)",
+                        "type": "text"
+                    },
+                    {
+                        "name": "meta_desc_id",
+                        "label": "Meta Description (ID)",
+                        "type": "textarea2"
+                    },
+                    {
+                        "name": "meta_desc_en",
+                        "label": "Meta Description (EN)",
+                        "type": "textarea2"
                     }
                 ]
             }

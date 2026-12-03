@@ -12,6 +12,7 @@
         <div class="col-md-10">
             @foreach ($component['fields'] as $field)
                 @php
+                    $value = '';
                     $fieldName = $component['keyName'] . '[' . $field['name'] . '_' . $lang . ']';
                     $aliasComponent = $component['keyName'] . '_' . $field['name'] . '_' . $lang;
                     $options = $field['options'] ?? [];
@@ -80,6 +81,7 @@
         <div class="col-md-10">
             @foreach ($component['fields'] as $field)
                 @php
+                    $value = '';
                     $fieldName = $component['keyName'] . '[' . $field['name'] . ']';
                     $aliasComponent = $component['keyName'] . '_' . $field['name'];
                     $options = $field['options'] ?? [];

@@ -219,6 +219,9 @@ class PostMetaService extends BaseService
         unset($data['page']);
         unset($data['banner_active']);
         unset($data['home_banners']);
+        unset($data['location']);
+        unset($data['template']);
+        unset($data['type']);
         $data = array_diff_key($data, array_flip($post->getFillable()));
         $ret = $this->loopInsertPageMetaV2($post, $data, true);
         return $ret;
@@ -228,6 +231,9 @@ class PostMetaService extends BaseService
     {
         $ret = [];
         foreach ($data as $keyName => $fields) {
+            if (!is_array($fields)) {
+                continue;
+            }
             //            try {
             foreach ($fields as $keyMeta => $value) {
                 if (isJson($value)) {
