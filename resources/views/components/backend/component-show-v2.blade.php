@@ -18,8 +18,15 @@
                 }
 
             @endphp
-            @if(View::exists('components.backend.partials-v2.show.'.$field['type']))
-                @include('components.backend.partials-v2.show.'.$field['type'],
+            @php
+                $showFieldView = View::exists('components.backend.partials-v2.show.' . $field['type'])
+                    ? 'components.backend.partials-v2.show.' . $field['type']
+                    : (View::exists('components.backend.component-base.show.' . $field['type'])
+                        ? 'components.backend.component-base.show.' . $field['type']
+                        : null);
+            @endphp
+            @if($showFieldView)
+                @include($showFieldView,
                     [
                         'field' => $field,
                         'component' => $fieldName,

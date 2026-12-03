@@ -61,6 +61,10 @@ Vue.component(
     "accordion-repeater-component",
     require("./components/AccordionRepeaterComponent.vue").default
 );
+Vue.component(
+    "block-manager-component",
+    require("./components/component-base/BlockManagerComponent.vue").default
+);
 
 // Initialize Vue
 const appElement = document.getElementById("app");

@@ -33,10 +33,18 @@
                     }
                 @endphp
 
-                @if (View::exists('components.backend.partials-v2.' . $field['type']))
+                @php
+                    $fieldView = View::exists('components.backend.partials-v2.' . $field['type'])
+                        ? 'components.backend.partials-v2.' . $field['type']
+                        : (View::exists('components.backend.component-base.' . $field['type'])
+                            ? 'components.backend.component-base.' . $field['type']
+                            : null);
+                @endphp
+
+                @if ($fieldView)
                     @if ($field['type'] === 'image')
                         @if ($isMasterLang || !empty($field['multilang']) || !empty($field['multilang_file']) || !empty($field['multilang_image']))
-                            @include('components.backend.partials-v2.' . $field['type'], [
+                            @include($fieldView, [
                                 'field' => $field,
                                 'component' => $fieldName,
                                 'nameComponent' => $fieldName,
@@ -55,7 +63,7 @@
                             </div>
                         @endif
                     @else
-                        @include('components.backend.partials-v2.' . $field['type'], [
+                        @include($fieldView, [
                             'field' => $field,
                             'component' => $fieldName,
                             'nameComponent' => $fieldName,
@@ -95,8 +103,16 @@
                     }
                 @endphp
 
-                @if (View::exists('components.backend.partials-v2.' . $field['type']))
-                    @include('components.backend.partials-v2.' . $field['type'], [
+                @php
+                    $fieldView = View::exists('components.backend.partials-v2.' . $field['type'])
+                        ? 'components.backend.partials-v2.' . $field['type']
+                        : (View::exists('components.backend.component-base.' . $field['type'])
+                            ? 'components.backend.component-base.' . $field['type']
+                            : null);
+                @endphp
+
+                @if ($fieldView)
+                    @include($fieldView, [
                         'field' => $field,
                         'component' => $fieldName,
                         'nameComponent' => $fieldName,

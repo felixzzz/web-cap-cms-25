@@ -7188,13 +7188,13 @@
         "components": [
             {
                 "keyName": "page_blocks",
-                "label": "Page Blocks (JSON)",
+                "label": "Page Blocks",
                 "section": "1",
                 "fields": [
                     {
                         "name": "blocks",
-                        "label": "Blocks JSON",
-                        "type": "json_editor",
+                        "label": "Page Blocks",
+                        "type": "block_manager",
                         "placeholder": "Ordered array of component blocks"
                     }
                 ]
