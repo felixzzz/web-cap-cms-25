@@ -82,7 +82,7 @@ class PostController extends BackendController
         if ($type['type'] == 'articles-sustainability') {
             $pageSlug = 'sustainability-in-action';
             $pageTitle = 'Sustainability in Action';
-        } elseif ($type['type'] == 'blog') {
+        } elseif (in_array($type['type'], ['news', 'blog'])) {
             $pageSlug = 'news';
             $pageTitle = 'News';
         } else {
@@ -622,8 +622,8 @@ class PostController extends BackendController
             'seo_meta.meta_title_en' => ['nullable', 'string', 'max:1000'],
             'seo_meta.meta_desc_id' => ['nullable', 'string'],
             'seo_meta.meta_desc_en' => ['nullable', 'string'],
-            'seo.seo_schema_id' => ['nullable', 'string'],
-            'seo.seo_schema_en' => ['nullable', 'string'],
+            'seo.seo_schema_id' => ['nullable', 'string', 'json'],
+            'seo.seo_schema_en' => ['nullable', 'string', 'json'],
         ];
 
         Validator::make($request->all(), $rules)->validate();

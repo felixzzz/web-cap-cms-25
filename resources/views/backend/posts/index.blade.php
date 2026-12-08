@@ -40,7 +40,7 @@
             @method('PATCH')
             <x-backend.card class="mt-8">
                 <x-slot name="header">
-                    @lang('SEO Settings for ' . ucwords($type['name']) . ' Page')
+                    @lang('SEO Settings for ' . ($page->title ?? ucwords($type['name'])) . ' Page')
                 </x-slot>
 
                 <x-slot name="body">
@@ -127,8 +127,8 @@
                     useSoftTabs: true
                 });
 
-                // Set initial value
-                editor.setValue(hiddenInput.value || "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"\"\n}");
+                // Set initial value (leave empty if unset so default frontend JSON-LD is used)
+                editor.setValue(hiddenInput.value || "");
                 editor.clearSelection();
 
                 // Sync editor updates back to target input

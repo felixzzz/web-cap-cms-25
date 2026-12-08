@@ -232,7 +232,7 @@ class PostMetaService extends BaseService
             foreach ($fields as $keyMeta => $value) {
                 if (isJson($value)) {
                     $lastWord = explode("_", $keyMeta);
-                    if ($keyName != 'core_values' && end($lastWord) == 'en') {
+                    if ($keyName != 'core_values' && $keyName != 'seo' && end($lastWord) == 'en') {
                         $data = new \stdClass();
                         $metaData = json_decode($value, true);
 

@@ -196,6 +196,7 @@ class PagesController extends Controller
         if (!$post) {
             return response()->json(['message' => 'not found'], 404);
         }
+        $valueMeta = [];
         if ($post) {
             $meta = $post->meta->groupBy('section');
 
