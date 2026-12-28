@@ -3,9 +3,13 @@
 namespace App\Domains\Auth\Http\Controllers\Frontend\Auth;
 
 use App\Domains\Auth\Rules\UnusedPassword;
+use App\Domains\Auth\Services\EmailOtpService;
 use App\Providers\RouteServiceProvider;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use LangleyFoxall\LaravelNISTPasswordRules\PasswordRules;
 
 /**
@@ -75,5 +79,51 @@ class ResetPasswordController
         return view('frontend.auth.passwords.reset')
             ->withToken($token)
             ->withEmail($request->email);
+    }
+
+    /**
+     * Reset the given user's password, unlock OTP locks, invalidate all sessions,
+     * and require fresh login with OTP (C15, Slide 31).
+     *
+     * @param  \Illuminate\Contracts\Auth\CanResetPassword  $user
+     * @param  string  $password
+     * @return void
+     */
+    protected function resetPassword($user, $password)
+    {
+        $user->password = Hash::make($password);
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        event(new PasswordReset($user));
+
+        if (config('otp.enabled', true)) {
+            app(EmailOtpService::class)->unlockAndInvalidateAllSessions($user);
+
+            // Do NOT auto-login after reset; user must sign in again + OTP
+            return;
+        }
+
+        $this->guard()->login($user);
+    }
+
+    /**
+     * Get the response for a successful password reset.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $response
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+     */
+    protected function sendResetResponse(Request $request, $response)
+    {
+        if (config('otp.enabled', true)) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('frontend.auth.login')
+                ->with('status', 'Password berhasil diubah. Silakan login kembali dengan password baru.');
+        }
+
+        return redirect($this->redirectPath())->with('status', trans($response));
     }
 }

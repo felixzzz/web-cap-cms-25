@@ -1,13 +1,6 @@
 @extends('layouts.auth')
 
 @section('title', __('Login'))
-@push('headers')
-<style>
-  .alert {
-    display: none !important;
-  }
-</style>
-@endpush
 @section('content')
 <div class="auth-content">
   <div class="auth-box">
@@ -16,30 +9,45 @@
         <p>Chandra Asri</p>
         <h1>Anti CMS</h1>
       </div>
+
+      @if (session('status'))
+        <div class="alert alert-success py-3 px-4 mb-5" role="alert">
+          {{ session('status') }}
+        </div>
+      @endif
+
       <div class="fv-row mb-8 fv-plugins-icon-container fv-plugins-bootstrap5-row-valid">
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="text" placeholder="Enter email" name="email" autocomplete="off" class="form-control bg-transparent" required>
+          <input type="text" placeholder="Enter email" name="email" value="{{ old('email') }}" autocomplete="off" class="form-control bg-transparent" required>
         </div>
 
         @error('email')
-        <div class="fv-plugins-message-container invalid-feedback">{{ $message }}</div>
+        <div class="fv-plugins-message-container invalid-feedback d-block">{{ $message }}</div>
         @enderror
       </div>
       <div class="fv-row mb-3 fv-plugins-icon-container fv-plugins-bootstrap5-row-valid">
         <div class="form-group">
-          <label for="email">Password</label>
+          <label for="password">Password</label>
           <input type="password" placeholder="Enter password" name="password" autocomplete="off" class="form-control bg-transparent" required>
         </div>
         @error('password')
-        <div class="fv-plugins-message-container invalid-feedback">{{ $message }}</div>
+        <div class="fv-plugins-message-container invalid-feedback d-block">{{ $message }}</div>
         @enderror
       </div>
 
-      <div class="auth-box-forgot">
-        @if (Route::has('frontend.auth.password.request'))
-        <x-utils.link :href="route('frontend.auth.password.request')" class="link-primary" :text="__('Forgot password?')" />
-        @endif
+      <div class="d-flex justify-content-between align-items-center mb-5">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+          <label class="form-check-label text-muted" for="remember">
+            Remember Me
+          </label>
+        </div>
+        <div class="auth-box-forgot m-0">
+          @if (Route::has('frontend.auth.password.request'))
+          <x-utils.link :href="route('frontend.auth.password.request')" class="link-primary" :text="__('Forgot password?')" />
+          @endif
+        </div>
       </div>
       <div class="d-grid">
         <button type="submit" id="kt_sign_in_submit" class="btn btn-primary">

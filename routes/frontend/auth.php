@@ -4,6 +4,7 @@ use App\Domains\Auth\Http\Controllers\Frontend\Auth\ConfirmPasswordController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\DisableTwoFactorAuthenticationController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\ForgotPasswordController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\LoginController;
+use App\Domains\Auth\Http\Controllers\Frontend\Auth\OtpVerificationController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\PasswordExpiredController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\RegisterController;
 use App\Domains\Auth\Http\Controllers\Frontend\Auth\ResetPasswordController;
@@ -84,6 +85,12 @@ Route::name('auth.')->group(function () {
         // Authentication
         Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
         Route::post('login', [LoginController::class, 'login']);
+
+        // Email OTP Verification
+        Route::get('login/otp', [OtpVerificationController::class, 'show'])->name('otp.show');
+        Route::post('login/otp', [OtpVerificationController::class, 'verify'])->name('otp.verify');
+        Route::post('login/otp/resend', [OtpVerificationController::class, 'resend'])->name('otp.resend');
+        Route::post('login/otp/cancel', [OtpVerificationController::class, 'cancel'])->name('otp.cancel');
 
         // Registration
         Route::get('register', [RegisterController::class, 'showRegistrationForm'])->name('register');

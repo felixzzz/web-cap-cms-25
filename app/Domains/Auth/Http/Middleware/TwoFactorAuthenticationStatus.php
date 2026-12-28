@@ -21,6 +21,11 @@ class TwoFactorAuthenticationStatus
             abort(404);
         }
 
+        // When Email OTP login is enabled, skip TOTP enforcement to avoid double 2FA
+        if (config('otp.enabled', true)) {
+            return $next($request);
+        }
+
         // If the backend does not require 2FA than continue
         if ($status === 'enabled' && ! config('boilerplate.access.user.admin_requires_2fa')) {
             return $next($request);

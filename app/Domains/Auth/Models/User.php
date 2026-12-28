@@ -144,6 +144,10 @@ class User extends Authenticatable implements MustVerifyEmail, TwoFactorAuthenti
         'phone_verified_at',
         'access_cms',
         'outlet_id',
+        'failed_login_attempts',
+        'otp_codes_sent',
+        'otp_locked_until',
+        'otp_lock_reason',
     ];
 
     /**
@@ -171,6 +175,9 @@ class User extends Authenticatable implements MustVerifyEmail, TwoFactorAuthenti
         'email_verified_at' => 'datetime',
         'phone_verified_at' => 'datetime',
         'to_be_logged_out' => 'boolean',
+        'failed_login_attempts' => 'integer',
+        'otp_codes_sent' => 'integer',
+        'otp_locked_until' => 'datetime',
     ];
 
     /**
@@ -245,6 +252,11 @@ class User extends Authenticatable implements MustVerifyEmail, TwoFactorAuthenti
     public function post()
     {
         return $this->hasMany(Post::class);
+    }
+
+    public function loginOtps()
+    {
+        return $this->hasMany(LoginOtp::class);
     }
 
     public function getActivitylogOptions(): LogOptions
