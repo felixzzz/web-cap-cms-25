@@ -2,6 +2,7 @@
     {
         "name": "blank",
         "label": "Blank - Empty State",
+        "multiple": true,
         "description": "This is a blank state tempalte. Good for static page",
         "components": []
     },
@@ -7173,6 +7174,55 @@
                         "name": "meta_desc",
                         "label": "Meta Description",
                         "type": "textarea"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "component_page",
+        "label": "Component-Based Page",
+        "multiple": true,
+        "multilanguage": "false",
+        "description": "Component-based page template using ordered JSON blocks.",
+        "components": [
+            {
+                "keyName": "page_blocks",
+                "label": "Page Blocks",
+                "section": "1",
+                "fields": [
+                    {
+                        "name": "blocks",
+                        "label": "Page Blocks",
+                        "type": "block_manager",
+                        "placeholder": "Ordered array of component blocks"
+                    }
+                ]
+            },
+            {
+                "keyName": "seo_meta",
+                "label": "Seo Meta",
+                "section": "2",
+                "fields": [
+                    {
+                        "name": "meta_title_id",
+                        "label": "Meta Title (ID)",
+                        "type": "text"
+                    },
+                    {
+                        "name": "meta_title_en",
+                        "label": "Meta Title (EN)",
+                        "type": "text"
+                    },
+                    {
+                        "name": "meta_desc_id",
+                        "label": "Meta Description (ID)",
+                        "type": "textarea2"
+                    },
+                    {
+                        "name": "meta_desc_en",
+                        "label": "Meta Description (EN)",
+                        "type": "textarea2"
                     }
                 ]
             }

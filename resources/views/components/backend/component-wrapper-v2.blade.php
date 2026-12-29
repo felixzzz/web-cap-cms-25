@@ -12,6 +12,7 @@
         <div class="col-md-10">
             @foreach ($component['fields'] as $field)
                 @php
+                    $value = '';
                     $fieldName = $component['keyName'] . '[' . $field['name'] . '_' . $lang . ']';
                     $aliasComponent = $component['keyName'] . '_' . $field['name'] . '_' . $lang;
                     $options = $field['options'] ?? [];
@@ -32,10 +33,18 @@
                     }
                 @endphp
 
-                @if (View::exists('components.backend.partials-v2.' . $field['type']))
+                @php
+                    $fieldView = View::exists('components.backend.partials-v2.' . $field['type'])
+                        ? 'components.backend.partials-v2.' . $field['type']
+                        : (View::exists('components.backend.component-base.' . $field['type'])
+                            ? 'components.backend.component-base.' . $field['type']
+                            : null);
+                @endphp
+
+                @if ($fieldView)
                     @if ($field['type'] === 'image')
                         @if ($isMasterLang || !empty($field['multilang']) || !empty($field['multilang_file']) || !empty($field['multilang_image']))
-                            @include('components.backend.partials-v2.' . $field['type'], [
+                            @include($fieldView, [
                                 'field' => $field,
                                 'component' => $fieldName,
                                 'nameComponent' => $fieldName,
@@ -54,7 +63,7 @@
                             </div>
                         @endif
                     @else
-                        @include('components.backend.partials-v2.' . $field['type'], [
+                        @include($fieldView, [
                             'field' => $field,
                             'component' => $fieldName,
                             'nameComponent' => $fieldName,
@@ -80,6 +89,7 @@
         <div class="col-md-10">
             @foreach ($component['fields'] as $field)
                 @php
+                    $value = '';
                     $fieldName = $component['keyName'] . '[' . $field['name'] . ']';
                     $aliasComponent = $component['keyName'] . '_' . $field['name'];
                     $options = $field['options'] ?? [];
@@ -93,8 +103,16 @@
                     }
                 @endphp
 
-                @if (View::exists('components.backend.partials-v2.' . $field['type']))
-                    @include('components.backend.partials-v2.' . $field['type'], [
+                @php
+                    $fieldView = View::exists('components.backend.partials-v2.' . $field['type'])
+                        ? 'components.backend.partials-v2.' . $field['type']
+                        : (View::exists('components.backend.component-base.' . $field['type'])
+                            ? 'components.backend.component-base.' . $field['type']
+                            : null);
+                @endphp
+
+                @if ($fieldView)
+                    @include($fieldView, [
                         'field' => $field,
                         'component' => $fieldName,
                         'nameComponent' => $fieldName,

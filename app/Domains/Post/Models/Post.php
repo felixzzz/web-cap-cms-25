@@ -122,6 +122,9 @@ class Post extends Model implements HasMedia
             $options->generateSlugsFrom('slug');
         } else {
             $options->generateSlugsFrom('title');
+            if ($this->type === 'page' && $this->exists && !empty($this->slug)) {
+                $options->doNotGenerateSlugsOnUpdate();
+            }
         }
 
         return $options;

@@ -23,7 +23,13 @@ class PageServices extends CrudService
 
     public function update_page_handler(Request $request, Post $post)
     {
-        $request['slug'] = isset($request['slug']) && $request['slug'] ? Str::slug($request['slug']) : Str::slug($request['title']);
+        if ($request->filled('slug')) {
+            $request['slug'] = Str::slug($request->input('slug'));
+        } elseif (!empty($post->slug)) {
+            $request['slug'] = $post->slug;
+        } else {
+            $request['slug'] = Str::slug($request->input('title'));
+        }
         $post->update($request->all());
         $post->updateMeta('template', $request->template);
         if ($request->has('featured_image')) {

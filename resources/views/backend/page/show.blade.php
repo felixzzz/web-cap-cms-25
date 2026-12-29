@@ -38,7 +38,7 @@
 
                 <tr>
                     <th>@lang('Author')</th>
-                    <td>{{ $post->user->name }}</td>
+                    <td>{{ optional($post->user)->name ?? '-' }}</td>
                 </tr>
 
                 <tr>

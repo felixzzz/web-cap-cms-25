@@ -54,25 +54,31 @@ class PageController extends Controller
 
     public function create(Request $request)
     {
-        $checkExist = Post::where('type', 'page')->where('template', $request->template)->first();
-        if ($checkExist) {
-            throw new GeneralException('The page have has already created.');
-        }
         $template = $this->page_templates()->where('name', $request->template)->first();
-        // dd($template, $request->template);
-        if ($template) {
-            $components = $template['components'];
-            $post = new Post();
-            $parents = Post::where('type', 'page')->pluck('id', 'title');
-            return view('backend.page.create', compact('template', 'components', 'post', 'parents', 'template'));
+        if (!$template) {
+            return back()->withFlashDanger('Invalid page template.');
         }
+
+        if (empty($template['multiple'])) {
+            $checkExist = Post::where('type', 'page')->where('template', $request->template)->first();
+            if ($checkExist) {
+                throw new GeneralException('The page have has already created.');
+            }
+        }
+
+        $components = $template['components'];
+        $post = new Post();
+        $parents = Post::where('type', 'page')->pluck('id', 'title');
+        return view('backend.page.create', compact('template', 'components', 'post', 'parents', 'template'));
     }
 
     public function store(Request $request)
     {
         $template = $this->page_templates()->where('name', $request->template)->first();
+        if (!$template) {
+            return back()->withFlashDanger('Invalid page template.');
+        }
 
-        $componentRule = $this->componentService->getComponentRules($template['components']);
         if (isset($template['multilanguage']) && $template['multilanguage'] == 'true') {
             $componentRule = $this->componentService->getComponentRulesLanguage($template['components'], $template);
         } else {
@@ -125,7 +131,8 @@ class PageController extends Controller
 
     public function edit(Post $post)
     {
-        $template = $this->page_templates()->where('name', $post->template)->first();
+        $templateName = $post->template ?: $post->getMeta('template');
+        $template = $this->page_templates()->where('name', $templateName)->first();
         if ($template) {
             $components = $template['components'];
             $meta = $post->meta->groupBy('section');
@@ -197,7 +204,11 @@ class PageController extends Controller
 
     public function update(Request $request, Post $post)
     {
-        $template = $this->page_templates()->where('name', $request->template)->first();
+        $templateName = $request->template ?: ($post->template ?: $post->getMeta('template'));
+        $template = $this->page_templates()->where('name', $templateName)->first();
+        if (!$template) {
+            return back()->withFlashDanger('The page have invalid format pages.');
+        }
 
         if (isset($template['multilanguage']) && $template['multilanguage'] == 'true') {
             $componentRule = $this->componentService->getComponentRulesLanguage($template['components'], $template);
