@@ -269,13 +269,26 @@
                     <input type="text" class="form-control form-control-sm" :value="data.cta_url" @input="set('cta_url', $event.target.value)" />
                 </div>
             </div>
-            <block-repeater-field
-                label="Products List"
-                add-label="Add Product"
-                item-kind="string"
-                :value="data.products"
-                @input="set('products', $event)"
-            />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <block-repeater-field
+                        label="Products List (EN)"
+                        add-label="Add Product (EN)"
+                        item-kind="string"
+                        :value="data.products_en && data.products_en.length ? data.products_en : data.products"
+                        @input="set({ products_en: $event, products: $event })"
+                    />
+                </div>
+                <div class="col-md-6">
+                    <block-repeater-field
+                        label="Products List (ID)"
+                        add-label="Add Product (ID)"
+                        item-kind="string"
+                        :value="data.products_id && data.products_id.length ? data.products_id : data.products"
+                        @input="set('products_id', $event)"
+                    />
+                </div>
+            </div>
         </template>
 
         <!-- 6. product_grid -->
@@ -299,9 +312,13 @@
             >
                 <template #item="{ item, update }">
                     <div class="row g-3">
-                        <div class="col-md-12">
-                            <label class="form-label fw-semibold">Product Title</label>
-                            <input type="text" class="form-control form-control-sm" :value="item.title" @input="update('title', $event.target.value)" />
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Product Title (EN)</label>
+                            <input type="text" class="form-control form-control-sm" :value="item.title_en || item.title" @input="update({ title_en: $event.target.value, title: $event.target.value })" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Product Title (ID)</label>
+                            <input type="text" class="form-control form-control-sm" :value="item.title_id || item.title" @input="update('title_id', $event.target.value)" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Subtitle (EN)</label>
@@ -431,9 +448,13 @@
             >
                 <template #item="{ item, update }">
                     <div class="row g-3">
-                        <div class="col-md-12">
-                            <label class="form-label fw-semibold">Facility Title</label>
-                            <input type="text" class="form-control form-control-sm" :value="item.title" @input="update('title', $event.target.value)" />
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Facility Title (EN)</label>
+                            <input type="text" class="form-control form-control-sm" :value="item.title_en || item.title" @input="update({ title_en: $event.target.value, title: $event.target.value })" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Facility Title (ID)</label>
+                            <input type="text" class="form-control form-control-sm" :value="item.title_id || item.title" @input="update('title_id', $event.target.value)" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Description (EN)</label>
@@ -677,7 +698,8 @@ export default {
     },
     methods: {
         set(key, val) {
-            const nextData = Object.assign({}, this.data, { [key]: val });
+            const patch = key && typeof key === 'object' ? key : { [key]: val };
+            const nextData = Object.assign({}, this.data, patch);
             this.$emit('update-data', nextData);
         },
     },

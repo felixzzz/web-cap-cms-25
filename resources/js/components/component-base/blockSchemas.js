@@ -135,6 +135,8 @@ export function createDefaultData(type) {
                 cta_label_id: 'Pelajari Produk Kami',
                 cta_url: '',
                 products: [],
+                products_en: [],
+                products_id: [],
             };
         case 'product_grid':
             return {
@@ -220,6 +222,8 @@ export function createDefaultSubItem(kind) {
         case 'product':
             return {
                 title: '',
+                title_en: '',
+                title_id: '',
                 subtitle_en: '',
                 subtitle_id: '',
                 image: '',
@@ -230,6 +234,8 @@ export function createDefaultSubItem(kind) {
         case 'facility':
             return {
                 title: '',
+                title_en: '',
+                title_id: '',
                 description_en: '',
                 description_id: '',
                 image: '',
@@ -321,7 +327,16 @@ function normalizeSingleBlock(block) {
         mergedData.paragraphs_en = Array.isArray(mergedData.paragraphs_en) ? [...mergedData.paragraphs_en] : [];
         mergedData.paragraphs_id = Array.isArray(mergedData.paragraphs_id) ? [...mergedData.paragraphs_id] : [];
     } else if (type === 'aster_highlight_card') {
-        mergedData.products = Array.isArray(mergedData.products) ? [...mergedData.products] : [];
+        const fallbackProducts = Array.isArray(mergedData.products) ? [...mergedData.products] : [];
+        mergedData.products_en =
+            Array.isArray(mergedData.products_en) && mergedData.products_en.length > 0
+                ? [...mergedData.products_en]
+                : [...fallbackProducts];
+        mergedData.products_id =
+            Array.isArray(mergedData.products_id) && mergedData.products_id.length > 0
+                ? [...mergedData.products_id]
+                : [...fallbackProducts];
+        mergedData.products = [...mergedData.products_en];
     } else if (type === 'tab_switcher') {
         mergedData.tabs = Array.isArray(mergedData.tabs)
             ? mergedData.tabs.map((tab) => ({
@@ -337,7 +352,14 @@ function normalizeSingleBlock(block) {
         mergedData.show_legend = mergedData.show_legend !== false;
     } else if (Array.isArray(defaults.items)) {
         mergedData.items = Array.isArray(mergedData.items)
-            ? mergedData.items.map((item) => ({ ...item }))
+            ? mergedData.items.map((item) => {
+                  const copy = { ...item };
+                  if ((type === 'product_grid' || type === 'facilities_grid') && copy.title) {
+                      if (!copy.title_en) copy.title_en = copy.title;
+                      if (!copy.title_id) copy.title_id = copy.title;
+                  }
+                  return copy;
+              })
             : [];
     }
 

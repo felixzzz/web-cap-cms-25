@@ -209,7 +209,8 @@ export default {
             const next = [...this.items];
             const existing = next[idx];
             const stableKey = this.itemKey(existing, idx);
-            const updated = Object.assign({}, existing, { [key]: val });
+            const patch = key && typeof key === 'object' ? key : { [key]: val };
+            const updated = Object.assign({}, existing, patch);
             if (existing && typeof existing === 'object') {
                 this.keyWeakMap.set(updated, stableKey);
             }
