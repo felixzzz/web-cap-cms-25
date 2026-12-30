@@ -181,9 +181,10 @@ class SubmissionController extends Controller
                 'recaptcha_token' => ['required', 'string'],
             ]);
 
-            $secretKey = config('services.recaptcha.secret_key');
+            $recaptchaVersion = config('services.recaptcha.version', 'v3') === 'v2' ? 'v2' : 'v3';
+            $secretKey = config("services.recaptcha.{$recaptchaVersion}.secret_key");
             if (empty($secretKey)) {
-                Log::error('RECAPTCHA_SECRET_KEY is not configured.');
+                Log::error("reCAPTCHA {$recaptchaVersion} secret key is not configured.");
                 return response()->json([
                     'message' => 'Captcha service is not configured.',
                     'error_code' => 'CAPTCHA_NOT_CONFIGURED',
@@ -199,20 +200,24 @@ class SubmissionController extends Controller
                 ]);
 
             $verifyData = $verifyResponse->json();
-            $threshold = (float) config('services.recaptcha.score_threshold', 0.5);
-            $expectedAction = $validatedData['type'] === 'Whistleblowing' ? 'whistleblowing' : 'contact_us';
+            $isSuccess = $verifyResponse->ok() && ($verifyData['success'] ?? false) === true;
 
-            $isValid = $verifyResponse->ok()
-                && ($verifyData['success'] ?? false) === true
-                && (($verifyData['score'] ?? 0) >= $threshold)
-                && (empty($verifyData['action']) || $verifyData['action'] === $expectedAction);
+            if ($recaptchaVersion === 'v3') {
+                $threshold = (float) config('services.recaptcha.v3.score_threshold', 0.5);
+                $expectedAction = $validatedData['type'] === 'Whistleblowing' ? 'whistleblowing' : 'contact_us';
+                $isValid = $isSuccess
+                    && (($verifyData['score'] ?? 0) >= $threshold)
+                    && (empty($verifyData['action']) || $verifyData['action'] === $expectedAction);
+            } else {
+                $isValid = $isSuccess;
+            }
 
             if (!$isValid) {
-                Log::warning('reCAPTCHA v3 verification failed', [
+                Log::warning("reCAPTCHA {$recaptchaVersion} verification failed", [
+                    'version' => $recaptchaVersion,
                     'success' => $verifyData['success'] ?? null,
                     'score' => $verifyData['score'] ?? null,
                     'action' => $verifyData['action'] ?? null,
-                    'expected_action' => $expectedAction,
                     'error_codes' => $verifyData['error-codes'] ?? [],
                 ]);
 
