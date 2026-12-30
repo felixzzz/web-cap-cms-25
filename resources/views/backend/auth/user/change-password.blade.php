@@ -14,13 +14,29 @@
             </x-slot>
 
             <x-slot name="body">
-                <x-forms.text-input
-                    name="password"
-                    label="Password"
-                    value=""
-                    isSide="1"
-                    type="password"
-                    required="1"/>
+                <div class="row mb-8">
+                    <div class="col-xl-3">
+                        <div class="fs-6 fw-semibold mt-2 mb-3 required">@lang('Password')</div>
+                    </div>
+                    <div class="col-xl-9 fv-row fv-plugins-icon-container">
+                        <div class="position-relative">
+                            <input type="password"
+                                class="form-control @error('password') is-invalid @enderror"
+                                name="password"
+                                autocomplete="new-password"
+                                maxlength="100"
+                                required>
+                            <span class="btn btn-sm btn-icon position-absolute translate-middle top-50 end-0 me-n2" data-password-toggle>
+                                <i class="bi bi-eye-slash fs-2"></i>
+                                <i class="bi bi-eye fs-2 d-none"></i>
+                            </span>
+                        </div>
+                        <x-forms.password-strength />
+                        @error('password')
+                        <div class="fv-plugins-message-container invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
 
                 <x-forms.text-input
                     name="password_confirmation"
