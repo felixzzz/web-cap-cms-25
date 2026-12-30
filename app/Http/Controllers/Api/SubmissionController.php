@@ -183,7 +183,7 @@ class SubmissionController extends Controller
             ]);
 
             $expectedCaptcha = Cache::pull('captcha:' . $validatedData['captcha_id']);
-            if (!$expectedCaptcha || strtoupper(trim($validatedData['captcha_answer'])) !== strtoupper($expectedCaptcha)) {
+            if (!$expectedCaptcha || !hash_equals($expectedCaptcha, trim($validatedData['captcha_answer']))) {
                 return response()->json([
                     'message' => 'Invalid or expired captcha.',
                     'error_code' => 'INVALID_CAPTCHA',

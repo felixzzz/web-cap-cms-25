@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class CaptchaController extends Controller
 {
-    private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+    private const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
     private const CODE_LENGTH = 5;
     private const TTL_MINUTES = 5;
 
@@ -102,8 +102,8 @@ class CaptchaController extends Controller
             $char = htmlspecialchars($code[$i], ENT_XML1, 'UTF-8');
             $x = 14 + ($i * $slotWidth) + ($slotWidth / 2) + random_int(-3, 3);
             $y = ($height / 2) + 9 + random_int(-4, 4);
-            $rotate = random_int(-18, 18);
-            $fontSize = random_int(24, 29);
+            $rotate = random_int(-14, 14);
+            $fontSize = random_int(24, 28);
             $color = $colors[random_int(0, count($colors) - 1)];
 
             $elements[] = sprintf(
