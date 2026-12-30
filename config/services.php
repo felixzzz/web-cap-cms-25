@@ -73,4 +73,8 @@ return [
         'redirect' => env('TWITTER_REDIRECT'),
     ],
 
+    'recaptcha' => [
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    ],
+
 ];

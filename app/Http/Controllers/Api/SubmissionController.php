@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Domains\PostCategory\Models\Category;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Arr;
 use App\Mail\WhistleblowingEmail;
 use App\Mail\ContactusEmail;
@@ -178,16 +178,31 @@ class SubmissionController extends Controller
                 'topic_id' => ['required', 'integer'],
                 'country' => ['required', 'string'],
                 'message' => ['required', 'string'],
-                'captcha_id' => ['required', 'string'],
-                'captcha_answer' => ['required', 'string'],
+                'recaptcha_token' => ['required', 'string'],
             ]);
 
-            $expectedCaptcha = Cache::pull('captcha:' . $validatedData['captcha_id']);
-            if (!$expectedCaptcha || !hash_equals($expectedCaptcha, trim($validatedData['captcha_answer']))) {
+            $secretKey = config('services.recaptcha.secret_key');
+            if (empty($secretKey)) {
+                Log::error('RECAPTCHA_SECRET_KEY is not configured.');
                 return response()->json([
-                    'message' => 'Invalid or expired captcha.',
+                    'message' => 'Captcha service is not configured.',
+                    'error_code' => 'CAPTCHA_NOT_CONFIGURED',
+                ], 500);
+            }
+
+            $verifyResponse = Http::asForm()
+                ->timeout(10)
+                ->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => $secretKey,
+                    'response' => $validatedData['recaptcha_token'],
+                    'remoteip' => $request->ip(),
+                ]);
+
+            if (!$verifyResponse->ok() || !($verifyResponse->json('success') === true)) {
+                return response()->json([
+                    'message' => 'Captcha verification failed. Please try again.',
                     'error_code' => 'INVALID_CAPTCHA',
-                    'errors' => ['Invalid or expired captcha.'],
+                    'errors' => ['Captcha verification failed.'],
                 ], 422);
             }
 

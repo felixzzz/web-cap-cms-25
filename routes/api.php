@@ -31,7 +31,6 @@ Route::prefix('posts')->group(function () {
     Route::get('/{slug}', [\App\Http\Controllers\Api\PostController::class, 'getPostDetailbySlug']);
 });
 Route::get('/general-search', [\App\Http\Controllers\Api\PagesController::class, 'search']);
-Route::get('/captcha', [\App\Http\Controllers\Api\CaptchaController::class, 'generate'])->middleware('throttle:20,1');
 Route::post('/contact-us', [\App\Http\Controllers\Api\SubmissionController::class, 'contactUs'])->middleware('throttle:5,1');
 Route::get('/documents', [\App\Http\Controllers\Api\SubmissionController::class, 'documents']);
 Route::get('/documents/published-years', [\App\Http\Controllers\Api\SubmissionController::class, 'getPublishedYears']);
