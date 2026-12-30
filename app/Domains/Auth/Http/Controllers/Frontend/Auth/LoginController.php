@@ -197,8 +197,7 @@ class LoginController
             'reused_notice' => ($result['status'] === 'reused'),
         ]);
 
-        return redirect()->route('frontend.auth.otp.show')
-            ->with('status', $result['message']);
+        return redirect()->route('frontend.auth.otp.show');
     }
 
     /**
