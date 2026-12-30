@@ -26,11 +26,10 @@
             </div>
         </div>
         <div class="card-body">
-            <draggable v-model="lists" @end="onDragEnd" :key="lists.length">
+            <draggable v-model="lists" @end="onDragEnd" :item-key="getItemKey">
+            <template #item="{ element: list, index: no }">
             <div
                 class="row align-items-center"
-                v-for="(list, no) in lists"
-                :key="no"
             >
                 <div class="col mt-4">
                     <table
@@ -242,6 +241,7 @@
                     </button>
                 </div>
             </div>
+            </template>
             </draggable>
         </div>
         <div v-if="showModal">
@@ -555,10 +555,11 @@
                                                             -- Color --
                                                         </option>
                                                         <option
-                                                            v-for="item in colorPalette"
-                                                            :value="item.color"
+                                                            v-for="colorItem in colorPalette"
+                                                            :key="colorItem.color"
+                                                            :value="colorItem.color"
                                                         >
-                                                            {{ item.title }}
+                                                            {{ colorItem.title }}
                                                         </option>
                                                     </select>
                                                 </template>
@@ -735,12 +736,13 @@
                                                             -- Whatsapp --
                                                         </option>
                                                         <option
-                                                            v-for="item in whatsapp"
-                                                            :value="item.id"
+                                                            v-for="waItem in whatsapp"
+                                                            :key="waItem.id"
+                                                            :value="waItem.id"
                                                         >
-                                                            {{ item.contact }} -
+                                                            {{ waItem.contact }} -
                                                             {{
-                                                                item.phone_number
+                                                                waItem.phone_number
                                                             }}
                                                         </option>
                                                     </select>
@@ -796,7 +798,7 @@
 </template>
 
 <script>
-
+import { toRaw } from 'vue'
 import draggable from 'vuedraggable'
 export default {
     components: {
@@ -831,10 +833,14 @@ export default {
       imageSrc: '',
       whatsapp: [],
       colorPalette: [],
-      allCkEditors: [],
+      allCkEditors: {},
       products: [],
       subsidiary_list : [],
     }
+  },
+  created() {
+    this.itemKeyCounter = 1
+    this.itemKeyWeakMap = new WeakMap()
   },
   mounted() {
     this.fetchProducts()
@@ -847,6 +853,14 @@ export default {
   },
 
   methods: {
+    getItemKey(item) {
+      if (!item || typeof item !== 'object') return String(item)
+      const raw = toRaw(item)
+      if (!this.itemKeyWeakMap.has(raw)) {
+        this.itemKeyWeakMap.set(raw, `rep_${this.itemKeyCounter++}`)
+      }
+      return this.itemKeyWeakMap.get(raw)
+    },
     onDragEnd(event) {
         console.log("Drag ended", event);
         console.log(this.lists)
@@ -931,7 +945,7 @@ export default {
     },
     generateEditor() {
       this.$nextTick(() => {
-        this.editor_fields.forEach(editor_field => {
+        (this.editor_fields || []).forEach(editor_field => {
           ClassicEditor
                 .create( document.querySelector('#' + this.aliascomponent + '_' + editor_field), {
                     ckfinder: {
@@ -984,7 +998,7 @@ export default {
                     console.error( error );
                 });
         });
-        this.editor_simple_fields.forEach(editor_field => {
+        (this.editor_simple_fields || []).forEach(editor_field => {
           ClassicEditor
                 .create( document.querySelector('#' + this.aliascomponent + '_' + editor_field), {
                     ckfinder: {
@@ -1005,11 +1019,15 @@ export default {
       });
     },
     prepareDataEditor() {
-      this.editor_fields.forEach(editor_field => {
-        this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+      (this.editor_fields || []).forEach(editor_field => {
+        if (this.allCkEditors[editor_field]) {
+          this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+        }
       })
-      this.editor_simple_fields.forEach(editor_field => {
-        this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+      (this.editor_simple_fields || []).forEach(editor_field => {
+        if (this.allCkEditors[editor_field]) {
+          this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+        }
       })
     },
     submitList() {

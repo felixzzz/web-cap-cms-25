@@ -13,14 +13,14 @@
 
         <draggable
             v-else
-            :value="items"
-            @input="emitItems"
+            :model-value="items"
+            @update:model-value="emitItems"
+            :item-key="getDraggableKey"
             handle=".sub-drag-handle"
             class="d-flex flex-column gap-2"
         >
+            <template #item="{ element: item, index: idx }">
             <div
-                v-for="(item, idx) in items"
-                :key="itemKey(item, idx)"
                 class="border rounded bg-light-subtle"
             >
                 <div class="d-flex align-items-center justify-content-between px-3 py-2 bg-light border-bottom">
@@ -108,17 +108,20 @@
                     <slot name="item" :item="item" :index="idx" :update="(k, v) => updateField(idx, k, v)"></slot>
                 </div>
             </div>
+            </template>
         </draggable>
     </div>
 </template>
 
 <script>
+import { toRaw } from 'vue';
 import draggable from 'vuedraggable';
 import SimpleWysiwygField from './SimpleWysiwygField.vue';
 import { createDefaultSubItem, stripTags } from './blockSchemas';
 
 export default {
     name: 'BlockRepeaterField',
+    emits: ['input'],
     components: {
         draggable,
         SimpleWysiwygField,
@@ -144,9 +147,11 @@ export default {
     data() {
         return {
             openMap: {},
-            keyCounter: 1,
-            keyWeakMap: new WeakMap(),
         };
+    },
+    created() {
+        this.keyCounter = 1;
+        this.keyWeakMap = new WeakMap();
     },
     computed: {
         items() {
@@ -157,14 +162,25 @@ export default {
         },
     },
     methods: {
+        getDraggableKey(item) {
+            if (!item || typeof item !== 'object') {
+                return `${this.itemKind}_str_${this.items.indexOf(item)}`;
+            }
+            const raw = toRaw(item);
+            if (!this.keyWeakMap.has(raw)) {
+                this.keyWeakMap.set(raw, `${this.itemKind}_${this.keyCounter++}`);
+            }
+            return this.keyWeakMap.get(raw);
+        },
         itemKey(item, idx) {
             if (!item || typeof item !== 'object') {
                 return `${this.itemKind}_str_${idx}`;
             }
-            if (!this.keyWeakMap.has(item)) {
-                this.keyWeakMap.set(item, `${this.itemKind}_${this.keyCounter++}`);
+            const raw = toRaw(item);
+            if (!this.keyWeakMap.has(raw)) {
+                this.keyWeakMap.set(raw, `${this.itemKind}_${this.keyCounter++}`);
             }
-            return this.keyWeakMap.get(item);
+            return this.keyWeakMap.get(raw);
         },
         emitItems(next) {
             this.$emit('input', next);
@@ -176,7 +192,7 @@ export default {
             } else {
                 const newItem = createDefaultSubItem(this.itemKind);
                 next.push(newItem);
-                this.$set(this.openMap, this.itemKey(newItem, next.length - 1), true);
+                this.openMap[this.itemKey(newItem, next.length - 1)] = true;
             }
             this.emitItems(next);
         },
@@ -195,7 +211,7 @@ export default {
         },
         toggleItem(item, idx) {
             const key = this.itemKey(item, idx);
-            this.$set(this.openMap, key, !this.openMap[key]);
+            this.openMap[key] = !this.openMap[key];
         },
         isItemOpen(item, idx) {
             return !!this.openMap[this.itemKey(item, idx)];
@@ -212,7 +228,7 @@ export default {
             const patch = key && typeof key === 'object' ? key : { [key]: val };
             const updated = Object.assign({}, existing, patch);
             if (existing && typeof existing === 'object') {
-                this.keyWeakMap.set(updated, stableKey);
+                this.keyWeakMap.set(toRaw(updated), stableKey);
             }
             next.splice(idx, 1, updated);
             this.emitItems(next);

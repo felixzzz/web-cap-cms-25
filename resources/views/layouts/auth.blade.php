@@ -8,13 +8,11 @@
   <link rel="shortcut icon" href="{{ asset('icon.png') }}" />
   <meta name="csrf-token" content="snWnqMsESXMuMoRyY91ztPnBllVOz0fbLCm4jjO5">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700" />
-  <link rel="preload" href="{{ asset('plugins/global/plugins.bundle.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css"><noscript>
-    <link rel="stylesheet" href="http://127.0.0.1:8000/demo1/plugins/global/plugins.bundle.css">
-  </noscript>
-  <link rel="preload" href="{{ asset('plugins/global/plugins-custom.bundle.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css"><noscript>
-    <link rel="stylesheet" href="http://127.0.0.1:8000/demo1/plugins/global/plugins-custom.bundle.css">
-  </noscript>
-  <link href="{{ asset('css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
+  @vite([
+      'resources/assets/core/plugins/plugins.scss',
+      'resources/assets/sass/plugins.scss',
+      'resources/assets/sass/style.scss',
+  ])
   <!-- overwite -->
   <link rel="preload" href="{{ asset('anticms/css/custom.css')}}" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css">
   <!-- end -->
@@ -32,7 +30,7 @@
   <script>
     var token = $('meta[name="csrf-token"]').attr('content');
   </script>
-  <script src="{{ mix('js/vendor.js') }}"></script>
+  @vite(['resources/js/backend/app.js'])
   <livewire:scripts />
 
 

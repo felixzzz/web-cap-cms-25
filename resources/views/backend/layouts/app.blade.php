@@ -7,10 +7,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" href="{{ asset('icon.png') }}"/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,400,500,600,700"/>
-    <link rel="preload" href="{{ asset('plugins/global/plugins.bundle.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css">
-    <link rel="preload" href="{{ asset('plugins/global/plugins-custom.bundle.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css">
-    <link href="{{ mix('css/style.bundle.css') }}" rel="stylesheet" type="text/css"/>
-    <link href="{{ mix('css/backend.css') }}" rel="stylesheet" type="text/css"/>
+    @vite([
+        'resources/assets/core/plugins/plugins.scss',
+        'resources/assets/sass/plugins.scss',
+        'resources/assets/sass/style.scss',
+        'resources/sass/backend/app.scss',
+    ])
     <link rel="preload" href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" as="style" type="text/css" />
     <link rel="preload" href="{{ asset('anticms/css/custom.css')}}?id=63a17e68f3a561a8734fec8ac9cb523b" as="style" onload="this.onload=null;this.rel='stylesheet'" type="text/css">
     <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
@@ -45,9 +47,9 @@
         </div>
     </div>
 
-    <script src="{{ mix('plugins/global/plugins.bundle.js') }}"></script>
-    <script src="{{ mix('js/scripts.bundle.js') }}"></script>
-    <script src="{{ mix('js/custom/widgets.js') }}"></script>
+    <script src="{{ asset('plugins/global/plugins.bundle.js') }}"></script>
+    <script src="{{ asset('js/scripts.bundle.js') }}"></script>
+    <script src="{{ asset('js/custom/widgets.js') }}"></script>
 
     <script>
         var token = $('meta[name="csrf-token"]').attr('content');
@@ -55,10 +57,7 @@
 
     <livewire:scripts />
     <script src="//cdn.jsdelivr.net/gh/livewire/sortable@v0.x.x/dist/livewire-sortable.js"></script>
-    <script src="{{ mix('js/manifest.js') }}"></script>
-    <script src="{{ mix('js/vendor.js') }}"></script>
-    <script src="{{ asset('js/backend.js') }}"></script>
-    <script src="{{ asset('js/app.js') }}"></script>
+    @vite(['resources/js/backend/app.js', 'resources/js/app.js'])
     <script src="https://cdn.ckeditor.com/ckeditor5/34.0.0/classic/ckeditor.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>

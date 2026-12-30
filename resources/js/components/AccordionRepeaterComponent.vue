@@ -14,9 +14,10 @@
         </div>
 
         <div class="card-body">
-            <draggable v-model="lists" @end="onDragEnd" :key="lists.length" handle=".drag-handle" class="accordion"
+            <draggable v-model="lists" @end="onDragEnd" :item-key="getItemKey" handle=".drag-handle" class="accordion"
                 id="accordionRepeater">
-                <div class="accordion-item" v-for="(list, no) in lists" :key="no">
+                <template #item="{ element: list, index: no }">
+                <div class="accordion-item">
                     <h2 class="accordion-header" :id="'heading' + no">
                         <button class="accordion-button collapsed d-flex align-items-center" type="button"
                             data-bs-toggle="collapse" :data-bs-target="'#collapse' + no" aria-expanded="false"
@@ -42,8 +43,8 @@
                     <div :id="'collapse' + no" class="accordion-collapse collapse" :aria-labelledby="'heading' + no"
                         data-bs-parent="#accordionRepeater">
                         <div class="accordion-body">
-                            <template v-for="(group, gIndex) in fieldGroups">
-                                <div :key="'acc-group-' + gIndex" class="mb-6">
+                            <template v-for="(group, gIndex) in fieldGroups" :key="'acc-group-' + gIndex">
+                                <div class="mb-6">
                                     <h6 class="mb-3 text-primary border-bottom pb-2" v-if="group.title && fieldGroups.length > 1">
                                         {{ group.title }}
                                         <i class="fas fa-info-circle ms-2 text-muted fs-7" style="cursor: help" v-if="group.title === 'Mobile Media'" data-bs-toggle="tooltip" title="Jika ingin mengupload media dan setting yang berbeda di resolusi tablet dan handphone dengan versi media desktop. Jika tidak ingin mengubahnya, biarkan kolom kosong"></i>
@@ -97,6 +98,7 @@
                         </div>
                     </div>
                 </div>
+                </template>
             </draggable>
         </div>
 
@@ -121,8 +123,8 @@
                     </div>
 
                     <div class="modal-body">
-                        <template v-for="(group, gIndex) in fieldGroups">
-                            <div :key="'group-' + gIndex" class="mb-8">
+                        <template v-for="(group, gIndex) in fieldGroups" :key="'group-' + gIndex">
+                            <div class="mb-8">
                                 <h4 class="mb-4 text-primary border-bottom pb-2" v-if="group.title && fieldGroups.length > 1">
                                     {{ group.title }}
                                     <i class="fas fa-info-circle ms-2 text-muted fs-6" style="cursor: help" v-if="group.title === 'Mobile Media'" data-bs-toggle="tooltip" title="Jika ingin mengupload media dan setting yang berbeda di resolusi tablet dan handphone dengan versi media desktop. Jika tidak ingin mengubahnya, biarkan kolom kosong"></i>
@@ -231,6 +233,7 @@
 </template>
 
 <script>
+import { toRaw } from "vue";
 import draggable from "vuedraggable";
 
 export default {
@@ -265,7 +268,25 @@ export default {
             if (mobileFields.length) groups.push({ title: 'Mobile Media', isMobile: true, fields: mobileFields });
             
             return groups;
-        }
+        },
+        resolvedEditorFields() {
+            if (this.editor_fields) return this.editor_fields;
+            if (!this.field || !this.field.list) return [];
+            return this.field.list
+                .filter((col) => col.type === "editor")
+                .map((col) => col.name);
+        },
+        resolvedEditorSimpleFields() {
+            if (this.editor_simple_fields) return this.editor_simple_fields;
+            if (!this.field || !this.field.list) return [];
+            return this.field.list
+                .filter((col) => col.type === "editor_simple")
+                .map((col) => col.name);
+        },
+    },
+    created() {
+        this.itemKeyCounter = 1;
+        this.itemKeyWeakMap = new WeakMap();
     },
     data() {
         return {
@@ -297,7 +318,7 @@ export default {
             imageSrc: "",
             whatsapp: [],
             colorPalette: [],
-            allCkEditors: [],
+            allCkEditors: {},
             products: [],
             subsidiary_list: [],
             allFilePonds: {},
@@ -305,24 +326,6 @@ export default {
         };
     },
     mounted() {
-        if (!this.editor_fields && this.field && this.field.list) {
-            this.editor_fields = [];
-            this.field.list.forEach(col => {
-                if (col.type === 'editor') {
-                    this.editor_fields.push(col.name);
-                }
-            });
-        }
-
-        if (!this.editor_simple_fields && this.field && this.field.list) {
-            this.editor_simple_fields = [];
-            this.field.list.forEach(col => {
-                if (col.type === 'editor_simple') {
-                    this.editor_simple_fields.push(col.name);
-                }
-            });
-        }
-
         this.fetchProducts();
         this.generateFormModal();
         if (this.value) {
@@ -331,6 +334,14 @@ export default {
     },
 
     methods: {
+        getItemKey(item) {
+            if (!item || typeof item !== "object") return String(item);
+            const raw = toRaw(item);
+            if (!this.itemKeyWeakMap.has(raw)) {
+                this.itemKeyWeakMap.set(raw, `acc_${this.itemKeyCounter++}`);
+            }
+            return this.itemKeyWeakMap.get(raw);
+        },
         onDragEnd(event) {
             console.log("Drag ended", event);
             console.log(this.lists);
@@ -392,8 +403,8 @@ export default {
         },
         generateEditor() {
             this.$nextTick(() => {
-                if (this.editor_fields) {
-                    this.editor_fields.forEach((editor_field) => {
+                if (this.resolvedEditorFields.length) {
+                    this.resolvedEditorFields.forEach((editor_field) => {
                         if (
                             !document.querySelector(
                                 "#" + this.aliascomponent + "_" + editor_field
@@ -492,8 +503,8 @@ export default {
                             });
                     });
                 }
-                if (this.editor_simple_fields) {
-                    this.editor_simple_fields.forEach((editor_field) => {
+                if (this.resolvedEditorSimpleFields.length) {
+                    this.resolvedEditorSimpleFields.forEach((editor_field) => {
                         if (
                             !document.querySelector(
                                 "#" + this.aliascomponent + "_" + editor_field
@@ -588,20 +599,16 @@ export default {
             });
         },
         prepareDataEditor() {
-            if (this.editor_fields) {
-                this.editor_fields.forEach((editor_field) => {
-                    if (this.allCkEditors[editor_field])
-                        this.formModal[editor_field] =
-                            this.allCkEditors[editor_field].getData();
-                });
-            }
-            if (this.editor_simple_fields) {
-                this.editor_simple_fields.forEach((editor_field) => {
-                    if (this.allCkEditors[editor_field])
-                        this.formModal[editor_field] =
-                            this.allCkEditors[editor_field].getData();
-                });
-            }
+            this.resolvedEditorFields.forEach((editor_field) => {
+                if (this.allCkEditors[editor_field])
+                    this.formModal[editor_field] =
+                        this.allCkEditors[editor_field].getData();
+            });
+            this.resolvedEditorSimpleFields.forEach((editor_field) => {
+                if (this.allCkEditors[editor_field])
+                    this.formModal[editor_field] =
+                        this.allCkEditors[editor_field].getData();
+            });
         },
         submitList() {
             this.prepareDataEditor();
@@ -724,7 +731,7 @@ export default {
         updateLineNumbers(fieldName) {
             const content = this.formModal[fieldName] || "";
             const lines = content.split("\n").length;
-            this.$set(this.lineNumbers, fieldName, lines);
+            this.lineNumbers[fieldName] = lines;
         },
         syncScroll(event, fieldName) {
             const lineNumbers = document.getElementById('line-numbers-' + fieldName);

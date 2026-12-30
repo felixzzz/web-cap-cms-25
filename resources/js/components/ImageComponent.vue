@@ -92,8 +92,8 @@ export default {
                 })
                 .catch((err) => console.log(err));
         },
-        removeImage() {
-            event.preventDefault();
+        removeImage(event) {
+            if (event) event.preventDefault();
             this.valueImage = null;
             this.imageSrc = null;
         },

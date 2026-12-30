@@ -80,14 +80,14 @@
 
             <draggable
                 v-else
-                :value="blocks"
-                @input="emitBlocks"
+                :model-value="blocks"
+                @update:model-value="emitBlocks"
+                :item-key="getStableKey"
                 handle=".block-drag-handle"
                 class="d-flex flex-column gap-3"
             >
+                <template #item="{ element: block, index: idx }">
                 <div
-                    v-for="(block, idx) in blocks"
-                    :key="getStableKey(block)"
                     class="border rounded shadow-xs bg-white overflow-hidden"
                 >
                     <!-- Accordion Header -->
@@ -174,6 +174,7 @@
                         />
                     </div>
                 </div>
+                </template>
             </draggable>
         </div>
 
@@ -219,6 +220,7 @@
 </template>
 
 <script>
+import { toRaw } from 'vue';
 import draggable from 'vuedraggable';
 import BlockItemEditor from './BlockItemEditor.vue';
 import {
@@ -232,6 +234,7 @@ import {
 
 export default {
     name: 'BlockManagerComponent',
+    emits: ['input'],
     components: {
         draggable,
         BlockItemEditor,
@@ -279,9 +282,11 @@ export default {
             rawJsonDraft: '',
             rawJsonError: '',
             copied: false,
-            keyCounter: 1,
-            keyWeakMap: new WeakMap(),
         };
+    },
+    created() {
+        this.keyCounter = 1;
+        this.keyWeakMap = new WeakMap();
     },
     computed: {
         blocks() {
@@ -311,10 +316,11 @@ export default {
     methods: {
         getStableKey(block) {
             if (!block || typeof block !== 'object') return String(block);
-            if (!this.keyWeakMap.has(block)) {
-                this.keyWeakMap.set(block, `blk_${this.keyCounter++}`);
+            const raw = toRaw(block);
+            if (!this.keyWeakMap.has(raw)) {
+                this.keyWeakMap.set(raw, `blk_${this.keyCounter++}`);
             }
-            return this.keyWeakMap.get(block);
+            return this.keyWeakMap.get(raw);
         },
         emitBlocks(next) {
             this.internalBlocks = next;
@@ -331,7 +337,7 @@ export default {
         },
         toggleBlock(block) {
             const key = this.getStableKey(block);
-            this.$set(this.expandedKeys, key, !this.expandedKeys[key]);
+            this.expandedKeys[key] = !this.expandedKeys[key];
         },
         toggleExpandAll() {
             const target = !this.allExpanded;
@@ -348,7 +354,7 @@ export default {
             const newBlock = createDefaultBlock(type);
             const next = [...this.blocks, newBlock];
             this.emitBlocks(next);
-            this.$set(this.expandedKeys, this.getStableKey(newBlock), true);
+            this.expandedKeys[this.getStableKey(newBlock)] = true;
             this.showAddModal = false;
         },
         duplicateBlock(idx) {
@@ -356,7 +362,7 @@ export default {
             const next = [...this.blocks];
             next.splice(idx + 1, 0, copy);
             this.emitBlocks(next);
-            this.$set(this.expandedKeys, this.getStableKey(copy), true);
+            this.expandedKeys[this.getStableKey(copy)] = true;
         },
         moveBlock(idx, delta) {
             const target = idx + delta;
@@ -381,9 +387,9 @@ export default {
             const oldKey = this.getStableKey(existing);
             const wasExpanded = !!this.expandedKeys[oldKey];
             const updated = Object.assign({}, existing, { id: newId });
-            this.keyWeakMap.set(updated, oldKey);
+            this.keyWeakMap.set(toRaw(updated), oldKey);
             if (wasExpanded) {
-                this.$set(this.expandedKeys, oldKey, true);
+                this.expandedKeys[oldKey] = true;
             }
             const next = [...this.blocks];
             next.splice(idx, 1, updated);
@@ -394,7 +400,7 @@ export default {
             if (!existing) return;
             const oldKey = this.getStableKey(existing);
             const updated = Object.assign({}, existing, { data: newData });
-            this.keyWeakMap.set(updated, oldKey);
+            this.keyWeakMap.set(toRaw(updated), oldKey);
             const next = [...this.blocks];
             next.splice(idx, 1, updated);
             this.emitBlocks(next);

@@ -72,6 +72,7 @@ const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
 
 export default {
     name: 'BlockImageField',
+    emits: ['input'],
     props: {
         label: {
             type: String,
@@ -99,6 +100,7 @@ export default {
             uploading: false,
             errorMessage: '',
             previewFailed: false,
+            lastUploadedPath: '',
             lastUploadedFullPath: '',
         };
     },

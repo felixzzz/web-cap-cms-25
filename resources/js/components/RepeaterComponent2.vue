@@ -21,11 +21,10 @@
             </div>
         </div>
         <div class="card-body">
-            <draggable v-model="lists" @end="onDragEnd" :key="lists.length">
+            <draggable v-model="lists" @end="onDragEnd" :item-key="getItemKey">
+            <template #item="{ element: list, index: no }">
             <div
                 class="row align-items-center"
-                v-for="(list, no) in lists"
-                :key="no"
             >
                 <div class="col mt-4">
                     <table
@@ -215,6 +214,7 @@
                     </button>
                 </div>
             </div>
+            </template>
             </draggable>
         </div>
         <div v-if="showModal">
@@ -282,7 +282,7 @@
                                                         @change="
                                                             updateRepeater2
                                                         "
-                                                        :aliascomponent="generateAliasComponent(item, aliasComponent)"
+                                                        :aliascomponent="generateAliasComponent(item, aliascomponent)"
                                                         :editor_fields="getEditorFields(item.list)"
                                                     >
                                                     </repeater-component2>
@@ -298,18 +298,20 @@
                                                                 <th scope="col">Action</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody v-model="subsidiary_list" draggable=".item">
-                                                            <tr v-for="(subsidiary, indexSubsidiary) in formModal[item.name]" v-bind:key="indexSubsidiary" class="item">
-                                                                <td><i role="button" class="cil-move"></i></td>
-                                                                <td>{{ indexSubsidiary+1 }}</td>
-                                                                <td><input v-model="subsidiary.title" type="text" class="form-control form-control-sm"></td>
-                                                                <td>
-                                                                    <button type="button" class="btn btn-sm btn-danger btn-small" @click="removeItem(indexSubsidiary, subsidiary)">x</button>
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                        <button type="button" class="btn btn-sm btn-info btn-small" @click="addItem(item.name)">+</button>
+                                                        <draggable tag="tbody" v-model="subsidiary_list" :item-key="getItemKey" handle=".cil-move">
+                                                            <template #item="{ element: subsidiary, index: indexSubsidiary }">
+                                                                <tr class="item">
+                                                                    <td><i role="button" class="cil-move"></i></td>
+                                                                    <td>{{ indexSubsidiary+1 }}</td>
+                                                                    <td><input v-model="subsidiary.title" type="text" class="form-control form-control-sm"></td>
+                                                                    <td>
+                                                                        <button type="button" class="btn btn-sm btn-danger btn-small" @click="removeItem(indexSubsidiary, subsidiary)">x</button>
+                                                                    </td>
+                                                                </tr>
+                                                            </template>
+                                                        </draggable>
                                                     </table>
+                                                    <button type="button" class="btn btn-sm btn-info btn-small" @click="addItem(item.name)">+</button>
                                                 </template>
                                                 <template
                                                     v-else-if="
@@ -530,10 +532,11 @@
                                                             -- Color --
                                                         </option>
                                                         <option
-                                                            v-for="item in colorPalette"
-                                                            :value="item.color"
+                                                            v-for="colorItem in colorPalette"
+                                                            :key="colorItem.color"
+                                                            :value="colorItem.color"
                                                         >
-                                                            {{ item.title }}
+                                                            {{ colorItem.title }}
                                                         </option>
                                                     </select>
                                                 </template>
@@ -700,12 +703,13 @@
                                                             -- Whatsapp --
                                                         </option>
                                                         <option
-                                                            v-for="item in whatsapp"
-                                                            :value="item.id"
+                                                            v-for="waItem in whatsapp"
+                                                            :key="waItem.id"
+                                                            :value="waItem.id"
                                                         >
-                                                            {{ item.contact }} -
+                                                            {{ waItem.contact }} -
                                                             {{
-                                                                item.phone_number
+                                                                waItem.phone_number
                                                             }}
                                                         </option>
                                                     </select>
@@ -743,7 +747,14 @@
     </div>
 </template>
 <script>
+import { toRaw } from 'vue'
+import draggable from 'vuedraggable'
+
 export default {
+  components: {
+    draggable
+  },
+  emits: ['change'],
   props: [
     'url',
     'field',
@@ -772,9 +783,13 @@ export default {
       imageSrc: '',
       whatsapp: [],
       colorPalette: [],
-      allCkEditors: [],
+      allCkEditors: {},
       subsidiary_list: []
     }
+  },
+  created() {
+    this.itemKeyCounter = 1
+    this.itemKeyWeakMap = new WeakMap()
   },
   mounted() {
     console.log('value',this.value)
@@ -789,6 +804,14 @@ export default {
   },
 
   methods: {
+    getItemKey(item) {
+      if (!item || typeof item !== 'object') return String(item)
+      const raw = toRaw(item)
+      if (!this.itemKeyWeakMap.has(raw)) {
+        this.itemKeyWeakMap.set(raw, `rep2_${this.itemKeyCounter++}`)
+      }
+      return this.itemKeyWeakMap.get(raw)
+    },
     onDragEnd(event) {
         console.log("Drag ended", event);
         console.log(this.lists)
@@ -849,7 +872,7 @@ export default {
     },
     generateEditor() {
       this.$nextTick(() => {
-        this.editor_fields.forEach(editor_field => {
+        (this.editor_fields || []).forEach(editor_field => {
           ClassicEditor
                 .create( document.querySelector('#' + this.aliascomponent + '_' + editor_field), {
                     ckfinder: {
@@ -901,8 +924,10 @@ export default {
       });
     },
     prepareDataEditor() {
-      this.editor_fields.forEach(editor_field => {
-        this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+      (this.editor_fields || []).forEach(editor_field => {
+        if (this.allCkEditors[editor_field]) {
+          this.formModal[editor_field] = this.allCkEditors[editor_field].getData()
+        }
       })
     },
     submitList() {

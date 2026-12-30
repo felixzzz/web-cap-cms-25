@@ -651,6 +651,7 @@ import { BRAND_OPTIONS, IMAGE_POSITION_OPTIONS } from './blockSchemas';
 
 export default {
     name: 'BlockItemEditor',
+    emits: ['update-id', 'update-data'],
     components: {
         BlockImageField,
         BlockRepeaterField,

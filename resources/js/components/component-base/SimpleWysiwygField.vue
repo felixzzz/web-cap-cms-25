@@ -17,6 +17,7 @@
 <script>
 export default {
     name: 'SimpleWysiwygField',
+    emits: ['input'],
     props: {
         value: {
             type: String,
@@ -55,7 +56,7 @@ export default {
     mounted() {
         this.initWhenReady(0);
     },
-    beforeDestroy() {
+    beforeUnmount() {
         this.isDestroyed = true;
         if (this.editorInstance) {
             const instance = this.editorInstance;
@@ -130,7 +131,7 @@ export default {
 </script>
 
 <style scoped>
-.component-base-wysiwyg >>> .ck-editor__editable_inline {
+.component-base-wysiwyg :deep(.ck-editor__editable_inline) {
     min-height: 90px;
     max-height: 260px;
     font-size: 0.925rem;

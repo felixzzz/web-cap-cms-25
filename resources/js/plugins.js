@@ -104,16 +104,29 @@ $(function () {
     });
 
     // Remember tab on page load
-    $('a[data-toggle="tab"], a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+    $('a[data-toggle="tab"], a[data-toggle="pill"], a[data-bs-toggle="tab"], a[data-bs-toggle="pill"]').on('shown.bs.tab', function (e) {
         let hash = $(e.target).attr('href');
         history.pushState ? history.pushState(null, null, hash) : location.hash = hash;
     });
 
     let hash = window.location.hash;
     if (hash) {
-        $('.nav-link[href="'+hash+'"]').tab('show');
+        const tabTrigger = $('.nav-link[href="' + hash + '"]');
+        if (tabTrigger.length) {
+            if (typeof tabTrigger.tab === 'function') {
+                tabTrigger.tab('show');
+            } else if (window.bootstrap && window.bootstrap.Tab) {
+                window.bootstrap.Tab.getOrCreateInstance(tabTrigger[0]).show();
+            }
+        }
     }
 
     // Enable tooltips everywhere
-    $('[data-toggle="tooltip"]').tooltip();
+    if (typeof $.fn.tooltip === 'function') {
+        $('[data-toggle="tooltip"], [data-bs-toggle="tooltip"]').tooltip();
+    } else if (window.bootstrap && window.bootstrap.Tooltip) {
+        document.querySelectorAll('[data-toggle="tooltip"], [data-bs-toggle="tooltip"]').forEach((el) => {
+            window.bootstrap.Tooltip.getOrCreateInstance(el);
+        });
+    }
 });

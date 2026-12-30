@@ -8,7 +8,7 @@
           <a v-else-if="field.value" :href="fieldValueUrl" target="_blank">{{fieldValueUrl}}</a>
           <span v-else></span>
 
-          <button v-if="valueFile" type="button" v-on:click="removeImage($event)"class="btn btn-danger mt-2">Remove </button><br>
+          <button v-if="valueFile" type="button" v-on:click="removeImage($event)" class="btn btn-danger mt-2">Remove </button><br>
         </p>
         <input
             type="file"

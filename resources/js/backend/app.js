@@ -1,7 +1,6 @@
-import Alpine from 'alpinejs'
+import Alpine from 'alpinejs';
+import '../plugins';
 
-window.Alpine = Alpine
+window.Alpine = Alpine;
 
-Alpine.start()
-
-require('../plugins');
+Alpine.start();

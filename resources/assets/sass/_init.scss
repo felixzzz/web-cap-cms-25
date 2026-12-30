@@ -9,16 +9,19 @@
 @import "../core/sass/components/mixins";
 @import "../core/sass/vendors/plugins/mixins";
 
+// Bootstrap functions (must precede custom variables using shift-color/shade-color/to-rgb)
+@import "bootstrap/scss/functions";
+
 // Custom variables
 @import "components/variables.custom";
 @import "../core/sass/components/variables";
 
 // Bootstrap initializaton
-@import "~bootstrap/scss/functions";
-@import "~bootstrap/scss/variables";
-@import "~bootstrap/scss/maps";
-@import "~bootstrap/scss/mixins";
-@import "~bootstrap/scss/utilities";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
 
 // 3rd-Party plugins variables
 @import "../core/sass/vendors/plugins/variables";
