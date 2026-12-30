@@ -29,11 +29,6 @@
         @foreach ($errors->all() as $error)
           <div>{{ $error }}</div>
         @endforeach
-        @if ($isLocked)
-          <div class="mt-2">
-            <a href="{{ route('frontend.auth.password.request') }}" class="alert-link">Forgot Password?</a>
-          </div>
-        @endif
       </div>
     @endif
 
@@ -57,15 +52,12 @@
             maxlength="{{ config('otp.digits', 6) }}"
             placeholder="000000"
             autocomplete="one-time-code"
-            class="form-control bg-transparent text-center fs-2 fw-bold"
+            class="form-control bg-transparent text-center fs-2 fw-bold @error('otp') is-invalid @enderror"
             style="letter-spacing: 0.4em;"
             {{ $isLocked ? 'disabled' : 'autofocus' }}
             required
           >
         </div>
-        @error('otp')
-          <div class="fv-plugins-message-container invalid-feedback d-block">{{ $message }}</div>
-        @enderror
       </div>
 
       <div class="d-flex justify-content-between text-muted fs-7 mb-4">
