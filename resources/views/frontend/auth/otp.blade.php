@@ -103,7 +103,7 @@
       </form>
     </div>
   </div>
-  <div class="auth-footer">© {{ date('Y') }} <a href="https://antikode.com" target="_blank">Antikode</a></div>
+  <div class="auth-footer">© {{ date('Y') }} <a href="https://chandra-asri.com" target="_blank">Chandra Asri</a></div>
 </div>
 @endsection
 

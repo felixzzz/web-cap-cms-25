@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Anti CMS'),
+    'name' => env('APP_NAME', 'Chandra Asri CMS'),
 
     'tagline' => env('APP_TAGLINE', 'Just another CMS things'),
 
@@ -71,7 +71,7 @@ return [
     ],
 
     'mail' => [
-        'admin' => env('ADMIN_EMAIL', 'dev@antikode.com')
+        'admin' => env('ADMIN_EMAIL', 'admin@chandra-asri.com')
     ],
 
     'admin_prefix' => env('ADMIN_PREFIX', 'antiadmin'),

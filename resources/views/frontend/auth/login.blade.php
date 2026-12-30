@@ -7,7 +7,7 @@
     <x-forms.post :action="route('frontend.auth.login')" class="form w-100">
       <div class="auth-box-header login">
         <p>Chandra Asri</p>
-        <h1>Anti CMS</h1>
+        <h1>Chandra Asri CMS</h1>
       </div>
 
       @if (session('status'))
@@ -56,7 +56,7 @@
       </div>
     </x-forms.post>
   </div>
-  <div class="auth-footer">© 2025 <a href="https://antikode.com" target="_blank">Antikode</a></div>
+  <div class="auth-footer">© {{ date('Y') }} <a href="https://chandra-asri.com" target="_blank">Chandra Asri</a></div>
 </div>
 
 {{-- <div class="d-flex flex-column flex-lg-row flex-column-fluid">--}}
