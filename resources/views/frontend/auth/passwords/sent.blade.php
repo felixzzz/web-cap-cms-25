@@ -13,17 +13,10 @@
 
     <div class="auth-box-header">
       <h1>@lang('Check Your Email')</h1>
-      @if (!empty($email))
-        <p class="mb-2">
-          We have sent a password reset link to <strong>{{ $email }}</strong>.
-        </p>
-      @else
-        <p class="mb-2">{{ $status }}</p>
-      @endif
     </div>
 
     <p class="text-muted fs-6 mb-8">
-      @lang('Please check your inbox and spam folder, then follow the link in the email to reset your password.')
+      {{ $status }}
     </p>
 
     <div class="d-grid mb-5">

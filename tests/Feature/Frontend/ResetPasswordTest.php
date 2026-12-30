@@ -38,6 +38,20 @@ class ResetPasswordTest extends TestCase
 
         Notification::assertSentTo($user, ResetPasswordNotification::class);
         $response->assertRedirect(route('frontend.auth.password.sent'));
+        $response->assertSessionHas('status', "If the email address is associated with an account, you will receive instructions to reset your password shortly. Please check your spam or junk mail folder if you don't see the email in your inbox.");
+    }
+
+    /** @test */
+    public function password_reset_for_unknown_email_shows_generic_confirmation_without_enumeration()
+    {
+        Notification::fake();
+
+        $response = $this->post('password/email', ['email' => 'unknown@example.com']);
+
+        Notification::assertNothingSent();
+        $response->assertRedirect(route('frontend.auth.password.sent'));
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('status', "If the email address is associated with an account, you will receive instructions to reset your password shortly. Please check your spam or junk mail folder if you don't see the email in your inbox.");
     }
 
     /** @test */
