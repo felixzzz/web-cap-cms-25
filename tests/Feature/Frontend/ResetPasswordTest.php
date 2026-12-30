@@ -34,9 +34,17 @@ class ResetPasswordTest extends TestCase
 
         $user = User::factory()->create(['email' => 'john@example.com']);
 
-        $this->post('password/email', ['email' => 'john@example.com']);
+        $response = $this->post('password/email', ['email' => 'john@example.com']);
 
         Notification::assertSentTo($user, ResetPasswordNotification::class);
+        $response->assertRedirect(route('frontend.auth.password.sent'));
+    }
+
+    /** @test */
+    public function visiting_password_sent_confirmation_without_status_redirects_to_request_form()
+    {
+        $this->get(route('frontend.auth.password.sent'))
+            ->assertRedirect(route('frontend.auth.password.request'));
     }
 
     /** @test */
