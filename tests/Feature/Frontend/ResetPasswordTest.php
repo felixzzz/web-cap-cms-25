@@ -53,6 +53,37 @@ class ResetPasswordTest extends TestCase
     }
 
     /** @test */
+    public function the_reset_password_form_is_not_duplicated_and_has_strength_checklist()
+    {
+        $response = $this->get('password/reset/sample-token?email=john@example.com');
+
+        $response->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'name="password_confirmation"'));
+        $this->assertSame(1, substr_count($response->getContent(), 'class="password-strength-meter'));
+        $response->assertSee('data-rule="uppercase"', false);
+        $response->assertSee('data-rule="number"', false);
+        $response->assertSee('data-rule="special"', false);
+    }
+
+    /** @test */
+    public function password_reset_requires_uppercase_number_and_special_character()
+    {
+        $user = User::factory()->create(['email' => 'john@example.com']);
+
+        $token = $this->app->make('auth.password.broker')->createToken($user);
+
+        // Missing uppercase, number, and special character
+        $response = $this->post('password/reset', [
+            'token' => $token,
+            'email' => 'john@example.com',
+            'password' => 'lowercaseonly',
+            'password_confirmation' => 'lowercaseonly',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+    }
+
+    /** @test */
     public function a_password_can_be_reset()
     {
         $user = User::factory()->create(['email' => 'john@example.com']);
