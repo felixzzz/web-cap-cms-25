@@ -198,7 +198,24 @@ class SubmissionController extends Controller
                     'remoteip' => $request->ip(),
                 ]);
 
-            if (!$verifyResponse->ok() || !($verifyResponse->json('success') === true)) {
+            $verifyData = $verifyResponse->json();
+            $threshold = (float) config('services.recaptcha.score_threshold', 0.5);
+            $expectedAction = $validatedData['type'] === 'Whistleblowing' ? 'whistleblowing' : 'contact_us';
+
+            $isValid = $verifyResponse->ok()
+                && ($verifyData['success'] ?? false) === true
+                && (($verifyData['score'] ?? 0) >= $threshold)
+                && (empty($verifyData['action']) || $verifyData['action'] === $expectedAction);
+
+            if (!$isValid) {
+                Log::warning('reCAPTCHA v3 verification failed', [
+                    'success' => $verifyData['success'] ?? null,
+                    'score' => $verifyData['score'] ?? null,
+                    'action' => $verifyData['action'] ?? null,
+                    'expected_action' => $expectedAction,
+                    'error_codes' => $verifyData['error-codes'] ?? [],
+                ]);
+
                 return response()->json([
                     'message' => 'Captcha verification failed. Please try again.',
                     'error_code' => 'INVALID_CAPTCHA',
