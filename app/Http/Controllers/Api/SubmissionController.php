@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Validator;
 use App\Domains\PostCategory\Models\Category;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Arr;
 use App\Mail\WhistleblowingEmail;
 use App\Mail\ContactusEmail;
 use ZipArchive;
@@ -161,6 +163,13 @@ class SubmissionController extends Controller
     }
     public function contactUs(Request $request){
         try {
+            if (!empty($request->input('website'))) {
+                return response()->json([
+                    'message' => 'Validation failed',
+                    'errors' => ['Submission rejected.'],
+                ], 422);
+            }
+
             $validatedData = $request->validate([
                 'type' => ['required', 'string'],
                 'firstname' => ['required', 'string'],
@@ -169,9 +178,30 @@ class SubmissionController extends Controller
                 'topic_id' => ['required', 'integer'],
                 'country' => ['required', 'string'],
                 'message' => ['required', 'string'],
+                'captcha_id' => ['required', 'string'],
+                'captcha_answer' => ['required', 'string'],
             ]);
 
-            $contact = ContactUs::create($validatedData);
+            $expectedCaptcha = Cache::pull('captcha:' . $validatedData['captcha_id']);
+            if (!$expectedCaptcha || strtoupper(trim($validatedData['captcha_answer'])) !== strtoupper($expectedCaptcha)) {
+                return response()->json([
+                    'message' => 'Invalid or expired captcha.',
+                    'error_code' => 'INVALID_CAPTCHA',
+                    'errors' => ['Invalid or expired captcha.'],
+                ], 422);
+            }
+
+            $contactData = Arr::only($validatedData, [
+                'type',
+                'firstname',
+                'lastname',
+                'email',
+                'topic_id',
+                'country',
+                'message',
+            ]);
+
+            $contact = ContactUs::create($contactData);
 
             $admin = Category::where('id', $validatedData['topic_id'])->first();
             $recipients = [];
